@@ -14,9 +14,9 @@ export default function AssetLogo({ asset, size = 'md' }) {
   const showImage = !failed && !isPlaceholder(asset.logoUrl);
 
   return (
-    <span className={`flex shrink-0 items-center justify-center overflow-hidden rounded-lg ${sizes[size]} ${showImage ? 'border border-line bg-white p-1.5' : 'bg-soft font-bold text-brand-text'}`}>
+    <span className={`flex shrink-0 items-center justify-center overflow-hidden rounded-lg ${sizes[size]} ${showImage ? '' : 'bg-soft font-bold text-brand-text'}`}>
       {showImage ? (
-        <img src={asset.logoUrl} alt="" loading="lazy" onError={() => setFailed(true)} className="h-full w-full object-contain" />
+        <img src={asset.logoUrl} alt="" loading="lazy" onError={() => setFailed(true)} className="h-full w-full object-cover" />
       ) : (
         <span aria-hidden="true">{(asset.ticker ?? '?').slice(0, 2)}</span>
       )}
