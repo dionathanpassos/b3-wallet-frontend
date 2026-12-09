@@ -8,7 +8,7 @@ import { AssetSearch } from '@/features/assets';
 import { useAuth } from '@/context/AuthContext';
 
 const links = [
-  { to: '/', label: 'Início', icon: Home, end: true },
+  { to: '/inicio', label: 'Início', icon: Home, end: true },
   { to: '/carteira', label: 'Minha carteira', icon: Briefcase },
   { to: '/corretoras', label: 'Corretoras', icon: Landmark },
   { to: '/ativos', label: 'Ativos', icon: BarChart3 },

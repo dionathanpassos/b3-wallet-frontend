@@ -55,6 +55,7 @@ src/
   utils/                       errors, format, jwt (genéricos)
   features/
     auth/          components/AuthShell · pages/Login, Register
+    landing/       components/LandingPreview · pages/Landing (página pública)
     dashboard/     components/SummaryBanner, AllocationCard · pages/Dashboard · services/dashboardService
     portfolio/     pages/Portfolio · services/positionService
     accounts/      components/AccountFormModal · pages/Accounts · services/accountService · index.js
@@ -78,14 +79,17 @@ src/
 
 | Rota | Tela | Acesso |
 |---|---|---|
+| `/` | Landing pública | público |
 | `/login`, `/cadastro` | Login / Cadastro (abas no mesmo cartão) | público (GuestRoute) |
-| `/` | Dashboard (início) | autenticado |
+| `/inicio` | Dashboard (início) | autenticado |
 | `/carteira` | Minha carteira (posições) | autenticado |
 | `/corretoras` | Corretoras | autenticado |
 | `/ativos`, `/ativos/:ticker` | Lista e detalhe de ativo | autenticado |
 | `/transacoes` | Transações | autenticado |
 
 Menu lateral (`components/layout/Layout.jsx`): itens ativos em `links`; itens ainda não implementados em `soon` (aparecem desabilitados com selo "Em breve": **Extratos, Proventos**, e **Configurações**). O título/subtítulo do cabeçalho vem do objeto `meta` por rota em `Layout.jsx`. As rotas ficam em `routes/AppRoutes.jsx`.
+
+A landing pública usa apenas conteúdo e uma prévia visual conceitual; não consulta nem simula dados da API. O login e o item Início levam ao Dashboard autenticado em `/inicio`.
 
 ## 5. Autenticação (como funciona)
 
@@ -95,6 +99,7 @@ Endpoints (todos sob `/api/v1/auth`): `POST /login`, `POST /register`, `POST /re
 - O **access token fica só em memória** (variável em `services/api.js`). Nunca guardar token em localStorage/sessionStorage.
 - Axios usa `withCredentials: true`. Um interceptor de resposta, ao receber **401** em rota que não seja `/auth/*`, chama `/auth/refresh` **uma única vez** (requisições simultâneas compartilham a mesma promessa) e repete a chamada original; se falhar, limpa a sessão e o `ProtectedRoute` redireciona ao login.
 - Ao abrir o app, `AuthContext` tenta restaurar a sessão via `/auth/refresh` (tela de carregamento enquanto isso).
+- Um usuário já autenticado que acessar `/login` ou `/cadastro` é encaminhado para `/inicio`, exceto quando existe uma rota protegida originalmente solicitada.
 - **Dados do usuário** (`utils/jwt.js → userFromToken`): claims do JWT `name` (primeiro nome ou nome completo), `lastName`, `email` (também `firstName`, `given_name`, `family_name`). O `sub` é o **id** do usuário, não é usado como e-mail. Sem claims, usa o perfil guardado em `localStorage['investtrack-profile']` (nome/e-mail, não sensível) gravado no login/cadastro, e por fim deriva do e-mail.
 - Cadastro envia `{ firstName, lastName, email, password }` (senha mínima de 8 caracteres) e redireciona ao login.
 
@@ -214,6 +219,7 @@ Replicar `features/assets/pages/Assets.jsx`, `features/transactions/pages/Transa
 ## 10. Status
 
 ### Concluído
+- Landing pública com apresentação do produto, recursos, FAQ e CTAs para cadastro/login.
 - Autenticação (login, cadastro, refresh, logout, restauração de sessão).
 - Dashboard: faixa de resumo (patrimônio, investido, resultado, ocultar valores) e **alocação em meia-lua**.
 - Corretoras: listar, buscar, ordenar, criar, editar, ativar/desativar.

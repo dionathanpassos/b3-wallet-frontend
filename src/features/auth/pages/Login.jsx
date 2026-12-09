@@ -32,7 +32,7 @@ export default function Login() {
     setLoading(true);
     try {
       await login(email.trim(), password);
-      navigate(location.state?.from?.pathname || '/', { replace: true });
+      navigate(location.state?.from?.pathname || '/inicio', { replace: true });
     } catch (err) {
       const { message, fieldErrors, status } = parseApiError(err);
       if (import.meta.env.DEV) console.error('Falha no login:', err);
