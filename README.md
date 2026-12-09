@@ -2,11 +2,11 @@
 
 Aplicação web para organizar e acompanhar investimentos em ativos negociados na B3. O frontend reúne corretoras, ativos, posições e transações em uma interface responsiva e consome os dados de uma API REST Java com Spring Boot.
 
-> **Status:** em desenvolvimento. A interface atual ainda exibe a marca InvestTrack em alguns elementos.
+> **Status:** em desenvolvimento.
 
 ## Funcionalidades implementadas
 
-- Landing pública em `/` com apresentação da plataforma, recursos, FAQ e acesso a cadastro ou login.
+- Landing pública em `/` com apresentação da plataforma, recursos implementados, prévias conceituais sem dados reais, glossário, roadmap e FAQ.
 - Cadastro, login, encerramento de sessão e renovação automática da sessão.
 - Painel com resumo patrimonial e alocação por categoria, com opção para ocultar valores.
 - Cadastro, consulta, edição e ativação ou desativação de corretoras.
@@ -53,6 +53,7 @@ src/
     ├── accounts/           corretoras
     ├── assets/             ativos, detalhes, busca e logos
     ├── dashboard/          resumo e alocação
+    ├── landing/            página pública e componentes de apresentação
     ├── portfolio/          posições da carteira
     └── transactions/       consulta e manutenção de transações
 ```
