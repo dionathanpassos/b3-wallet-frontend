@@ -1,0 +1,19 @@
+import { Navigate, Outlet, useLocation } from 'react-router-dom';
+import { Splash } from '@/components/ui';
+import { useAuth } from '@/context/AuthContext';
+
+export function ProtectedRoute() {
+  const { user, loading } = useAuth();
+  const location = useLocation();
+  if (loading) return <Splash />;
+  if (!user) return <Navigate to="/login" replace state={{ from: location }} />;
+  return <Outlet />;
+}
+
+export function GuestRoute() {
+  const { user, loading } = useAuth();
+  const location = useLocation();
+  if (loading) return <Splash />;
+  if (user) return <Navigate to={location.state?.from?.pathname || '/'} replace />;
+  return <Outlet />;
+}

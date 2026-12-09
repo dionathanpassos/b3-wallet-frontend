@@ -1,0 +1,66 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Identidade visual: verde-floresta + tons de sálvia sobre fundo frio claro.
+   Para trocar a paleta, basta alterar estas variáveis (formato "R G B"). */
+:root {
+  --canvas: 245 247 251;
+  --surface: 255 255 255;
+  --ink: 23 52 36;
+  --muted: 100 112 108;
+  --line: 228 234 238;
+  --soft: 230 241 232;
+  --danger: 220 38 38;
+  --brand: 47 94 62;
+  --brand-text: 47 94 62;
+  --sidebar-from: 36 78 52;
+  --sidebar-to: 21 50 34;
+  --sidebar-active: 63 122 84;
+
+  /* Gráficos: três verdes (escuro, médio, claro) + azul, âmbar e roxo para novas categorias */
+  --chart-1: 31 74 48;
+  --chart-2: 63 130 87;
+  --chart-3: 134 187 150;
+  --chart-4: 52 110 168;
+  --chart-5: 214 158 46;
+  --chart-6: 120 90 160;
+}
+
+.dark {
+  --canvas: 9 16 13;
+  --surface: 16 26 21;
+  --ink: 232 242 236;
+  --muted: 150 168 158;
+  --line: 33 48 40;
+  --soft: 24 40 31;
+  --danger: 248 113 113;
+  --brand: 56 120 80;
+  --brand-text: 120 195 148;
+  --sidebar-from: 12 30 21;
+  --sidebar-to: 7 18 12;
+  --sidebar-active: 56 120 80;
+
+  --chart-1: 110 190 138;
+  --chart-2: 72 150 100;
+  --chart-3: 160 205 172;
+  --chart-4: 96 150 210;
+  --chart-5: 235 185 80;
+  --chart-6: 170 140 210;
+}
+
+html { color-scheme: light; }
+html.dark { color-scheme: dark; }
+
+body {
+  @apply bg-canvas font-sans text-ink antialiased;
+}
+
+:focus-visible {
+  outline: 2px solid rgb(var(--brand));
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
