@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { ArrowDown, ArrowUp, ArrowUpDown, Briefcase } from 'lucide-react';
 import { ASSET_TYPES, AssetLogo, TypeBadge } from '@/features/assets';
@@ -78,7 +78,7 @@ export default function Portfolio() {
     const [current, dir] = sort.split(',');
     return current === field ? (dir === 'desc' ? 'descending' : 'ascending') : 'none';
   };
-  const rows = useMemo(() => items, [items]);
+  const rows = items;
 
   return (
     <div className="space-y-4">
