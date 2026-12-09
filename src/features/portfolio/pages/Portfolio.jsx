@@ -6,8 +6,9 @@ import { Alert, Pagination } from '@/components/ui';
 import { useAsync } from '@/hooks/useAsync';
 import { accountService } from '@/features/accounts';
 import { positionService } from '../services/positionService';
-import { formatCurrency, formatNumber } from '@/utils/format';
+import { formatPositionAmount, formatPositionQuantity } from '../utils/positionValues';
 import { parseApiError } from '@/utils/errors';
+import PositionValue from '../components/PositionValue';
 
 const PAGE_SIZES = [10, 20, 50];
 const inputCls = 'h-11 w-full rounded-lg border border-line bg-surface px-3.5 text-sm outline-none focus:border-brand focus:ring-2 focus:ring-brand/25';
@@ -77,7 +78,7 @@ export default function Portfolio() {
     const [current, dir] = sort.split(',');
     return current === field ? (dir === 'desc' ? 'descending' : 'ascending') : 'none';
   };
-  const rows = useMemo(() => items.map((p) => ({ ...p, avg: p.quantity > 0 ? p.totalInvested / p.quantity : null })), [items]);
+  const rows = useMemo(() => items, [items]);
 
   return (
     <div className="space-y-4">
@@ -119,18 +120,22 @@ export default function Portfolio() {
                   <th className="px-5 py-3.5 font-medium" aria-sort={ariaSort(SORT_FIELDS.ticker)}>
                     <SortHeader label="Ativo" field={SORT_FIELDS.ticker} sort={sort} onSort={toggleSort} />
                   </th>
-                  <th className="hidden px-5 py-3.5 font-medium sm:table-cell" aria-sort={ariaSort(SORT_FIELDS.account)}>
+                  <th className="whitespace-nowrap px-5 py-3.5 font-medium" aria-sort={ariaSort(SORT_FIELDS.account)}>
                     <SortHeader label="Corretora" field={SORT_FIELDS.account} sort={sort} onSort={toggleSort} />
                   </th>
                   <th className="px-5 py-3.5 text-right font-medium">Quantidade</th>
-                  <th className="hidden px-5 py-3.5 text-right font-medium md:table-cell">Preço médio</th>
+                  <th className="whitespace-nowrap px-5 py-3.5 text-right font-medium">Preço médio</th>
+                  <th className="whitespace-nowrap px-5 py-3.5 text-right font-medium">Preço atual</th>
                   <th className="px-5 py-3.5 text-right font-medium">Total investido</th>
+                  <th className="whitespace-nowrap px-5 py-3.5 text-right font-medium">Valor de mercado</th>
+                  <th className="px-5 py-3.5 text-right font-medium">Resultado</th>
+                  <th className="px-5 py-3.5 text-right font-medium">Rentabilidade</th>
                 </tr>
               </thead>
               <tbody className={loading ? 'opacity-50 transition-opacity' : 'transition-opacity'}>
                 {loading && rows.length === 0 && [0, 1, 2, 3].map((i) => (
                   <tr key={i} className="border-b border-line last:border-0">
-                    <td colSpan={5} className="px-5 py-4"><div className="h-10 animate-pulse rounded bg-soft" /></td>
+                    <td colSpan={9} className="px-5 py-4"><div className="h-10 animate-pulse rounded bg-soft" /></td>
                   </tr>
                 ))}
                 {rows.map((p) => (
@@ -149,10 +154,14 @@ export default function Portfolio() {
                         </div>
                       </div>
                     </td>
-                    <td className="hidden px-5 py-3.5 text-muted sm:table-cell">{p.accountName}</td>
-                    <td className="px-5 py-3.5 text-right tabular-nums">{formatNumber(p.quantity)}</td>
-                    <td className="hidden px-5 py-3.5 text-right tabular-nums md:table-cell">{p.avg != null ? formatCurrency(p.avg) : '—'}</td>
-                    <td className="whitespace-nowrap px-5 py-3.5 text-right font-semibold tabular-nums">{formatCurrency(p.totalInvested)}</td>
+                    <td className="whitespace-nowrap px-5 py-3.5 text-muted">{p.accountName || '—'}</td>
+                    <td className="px-5 py-3.5 text-right tabular-nums">{formatPositionQuantity(p.quantity)}</td>
+                    <td className="whitespace-nowrap px-5 py-3.5 text-right tabular-nums">{formatPositionAmount(p.averagePrice)}</td>
+                    <td className="whitespace-nowrap px-5 py-3.5 text-right tabular-nums">{formatPositionAmount(p.price)}</td>
+                    <td className="whitespace-nowrap px-5 py-3.5 text-right font-semibold tabular-nums">{formatPositionAmount(p.totalInvested)}</td>
+                    <td className="whitespace-nowrap px-5 py-3.5 text-right font-semibold tabular-nums"><PositionValue value={p.totalMarketValue} /></td>
+                    <td className="whitespace-nowrap px-5 py-3.5 text-right font-semibold tabular-nums"><PositionValue value={p.totalProfit} colorBySignal /></td>
+                    <td className="whitespace-nowrap px-5 py-3.5 text-right font-semibold tabular-nums"><PositionValue value={p.profitability} type="percent" colorBySignal /></td>
                   </tr>
                 ))}
               </tbody>

@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
+    "test:portfolio": "node --test src/features/portfolio/utils/positionValues.test.js",
     "preview": "vite preview"
   },
   "dependencies": {

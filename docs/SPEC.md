@@ -161,7 +161,8 @@ DTO assumido: `id`, `name`, `description`, `active` (booleano; `isAccountActive(
 
 - `GET /position?type=STOCK|FIIs&accountId=&page=&size=&sort=`
 - `sort` aceita `asset.ticker` ou `account.name` (ex.: `sort=asset.ticker,asc`).
-- Item: `{ "id": 2, "accountName": "RICO", "ticker": "BBDC4", "quantity": 10, "totalInvested": 140.00 }`. O **preço médio é calculado no front** (`totalInvested / quantity`). `logoUrl`, `assetName` e `assetType` são opcionais (usados se vierem).
+- Item confirmado: `{ "id": 2, "accountName": "RICO", "ticker": "BBDC4", "quantity": 10, "averagePrice": 14.00, "price": 14.34, "profitability": 2.43, "totalProfit": 3.40, "totalInvested": 140.00, "totalMarketValue": 143.40, "logoUrl": "https://icons.brapi.dev/icons/BBDC4.svg" }`. A UI usa `averagePrice`, `price`, `profitability`, `totalProfit`, `totalInvested` e `totalMarketValue` diretamente, sem recalcular. `profitability` já vem em porcentagem. `logoUrl`, `assetName` e `assetType` são opcionais.
+- Colunas: Ativo, Corretora, Quantidade, Preço médio, Preço atual, Total investido, Valor de mercado, Resultado e Rentabilidade. Ganhos/perdas em `totalProfit` e `profitability` exibem sinal legível e cor por valor: negativo `text-danger`, positivo `text-emerald-700 dark:text-emerald-300`, zero `text-muted`. Valor ausente é `—`; zero é formatado como zero. Filtros, ordenação e paginação permanecem os existentes.
 
 ### 7.5 Dashboard
 
@@ -218,7 +219,7 @@ Replicar `features/assets/pages/Assets.jsx`, `features/transactions/pages/Transa
 - Corretoras: listar, buscar, ordenar, criar, editar, ativar/desativar.
 - Ativos: listagem com filtros, detalhe por ticker, busca global com autocomplete.
 - Transações: listagem com filtros e paginação, criação, exclusão.
-- Minha carteira: posições com filtros e ordenação.
+- Minha carteira: posições com filtros, ordenação e os valores de mercado, resultado e rentabilidade retornados pela API.
 - Tema claro/escuro, layout responsivo, identidade verde.
 
 ### Pendente (frontend)
