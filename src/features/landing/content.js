@@ -1,13 +1,6 @@
-import {
-  BarChart3,
-  BriefcaseBusiness,
-  Calculator,
-  Landmark,
-  ReceiptText,
-  Search,
-} from 'lucide-react';
+import { Calculator, Landmark, PieChart, ReceiptText, Search, TrendingUp } from 'lucide-react';
 
-export const NAVIGATION = [
+export const NAV = [
   { href: '#recursos', label: 'Recursos' },
   { href: '#como-funciona', label: 'Como funciona' },
   { href: '#numeros', label: 'Entenda os números' },
@@ -17,123 +10,102 @@ export const NAVIGATION = [
 export const FEATURES = [
   {
     icon: Landmark,
-    title: 'Corretoras organizadas',
-    text: 'Cadastre suas corretoras e consulte as posições relacionadas a cada uma.',
+    title: 'Várias corretoras, uma só carteira',
+    text: 'Cadastre corretoras e consulte as posições relacionadas a cada uma, com filtro por corretora.',
   },
   {
     icon: ReceiptText,
-    title: 'Histórico de operações',
-    text: 'Registre compras e vendas com ativo, corretora, quantidade, preço e data.',
+    title: 'Histórico de compras e vendas',
+    text: 'Registre cada operação com data, quantidade e preço. Consulte o histórico com filtros por corretora, ativo, tipo ou período.',
   },
   {
     icon: Calculator,
     title: 'Preço médio e total investido',
-    text: 'Consulte os valores de preço médio e total investido disponibilizados para cada posição.',
+    text: 'Consulte os valores de preço médio e total investido retornados para cada posição.',
   },
   {
-    icon: BarChart3,
+    icon: TrendingUp,
     title: 'Resultado e rentabilidade',
-    text: 'Acompanhe os indicadores em reais e porcentagem retornados pela plataforma.',
+    text: 'Acompanhe o resultado em reais e a rentabilidade em porcentagem informados para as posições.',
   },
   {
-    icon: BriefcaseBusiness,
-    title: 'Posições por ativo e corretora',
-    text: 'Filtre a carteira por tipo de ativo ou corretora e ordene os resultados.',
+    icon: PieChart,
+    title: 'Distribuição entre ações e FIIs',
+    text: 'Consulte no painel a alocação por categoria com base nos dados disponibilizados pela API.',
   },
   {
     icon: Search,
-    title: 'Busca de ações e FIIs',
-    text: 'Pesquise ativos pelo ticker e consulte as informações disponíveis no catálogo.',
+    title: 'Busca de ativos da B3',
+    text: 'Pesquise pelo ticker e consulte os ativos disponíveis no catálogo, com categoria e demais informações cadastradas.',
   },
 ];
 
 export const STEPS = [
   {
     title: 'Crie sua conta',
-    text: 'Informe seus dados para acessar a plataforma.',
+    text: 'Informe nome, e-mail e senha para acessar a plataforma.',
   },
   {
     title: 'Cadastre corretoras e operações',
-    text: 'Organize suas corretoras e registre as compras e vendas que deseja acompanhar.',
+    text: 'Cadastre suas corretoras e registre compras e vendas, escolhendo o ativo pelo ticker.',
   },
   {
-    title: 'Consulte sua carteira',
-    text: 'Veja as posições e os indicadores que a plataforma disponibiliza para os registros feitos.',
-  },
-];
-
-export const SHOWCASES = [
-  {
-    id: 'operacoes',
-    eyebrow: 'REGISTRO',
-    title: 'Um histórico claro das suas operações',
-    text: 'Registre compras e vendas de ações e FIIs, associando cada operação a uma corretora e a um ativo do catálogo.',
-    points: [
-      'Informe tipo, quantidade, preço e data',
-      'Consulte e filtre o histórico de transações',
-      'Remova uma operação caso precise corrigir um registro',
-    ],
-    visual: 'transaction',
-  },
-  {
-    id: 'carteira',
-    eyebrow: 'ACOMPANHAMENTO',
-    title: 'Posições com os dados que importam',
-    text: 'Consulte a quantidade, o preço médio e os valores de mercado fornecidos pela API, com filtros por tipo e corretora.',
-    points: [
-      'Ordene por ativo ou por corretora',
-      'Veja resultado e rentabilidade quando esses campos forem retornados',
-      'Abra o cadastro do ativo a partir do ticker',
-    ],
-    visual: 'portfolio',
+    title: 'Acompanhe sua carteira',
+    text: 'Consulte posições, preços e indicadores conforme os dados dos seus registros e da API.',
   },
 ];
 
 export const TERMS = [
   {
-    term: 'Preço médio',
-    text: 'Valor médio por ação ou cota, conforme informado para a posição.',
-  },
-  {
     term: 'Total investido',
-    text: 'Valor total investido que aparece para a posição selecionada.',
+    text: 'Valor que você investiu em cada ativo, somando as operações registradas. A carteira usa os valores retornados pela API.',
   },
   {
-    term: 'Valor de mercado e resultado',
-    text: 'Valores de mercado e resultado apresentados conforme os dados disponíveis para a posição.',
+    term: 'Preço médio',
+    text: 'Quanto você pagou, em média, por ação ou cota. O preço médio é fornecido pela API e exibido sem recálculo no frontend.',
+    formula: 'Preço médio = total investido ÷ quantidade',
   },
   {
-    term: 'Rentabilidade',
-    text: 'Percentual de rentabilidade informado para a posição.',
+    term: 'Resultado e rentabilidade',
+    text: 'O resultado compara o valor de mercado com o total investido. A rentabilidade apresenta esse resultado em porcentagem. A tela mostra os campos retornados pela API.',
+    formula: 'Resultado = valor de mercado − total investido',
+  },
+  {
+    term: 'Alocação',
+    text: 'Distribuição do patrimônio entre categorias, como ações e FIIs, conforme os valores disponibilizados para cada categoria no painel.',
   },
 ];
 
 export const ROADMAP = [
-  { title: 'Proventos', text: 'Histórico e consulta de proventos ainda não fazem parte das telas disponíveis.' },
-  { title: 'Extratos', text: 'Uma visão dedicada de extratos segue pendente no frontend.' },
+  { title: 'Proventos', text: 'Consulta de proventos ainda não está disponível.' },
+  { title: 'Extratos', text: 'A tela dedicada a extratos ainda não está disponível.' },
   { title: 'Evolução do patrimônio', text: 'A série histórica de evolução patrimonial ainda não está disponível.' },
-  { title: 'Mercado', text: 'Informações de mercado ampliadas estão previstas para uma etapa futura.' },
+  { title: 'Mercado', text: 'Informações ampliadas de mercado ainda não estão disponíveis.' },
 ];
 
 export const FAQ = [
   {
-    question: 'Quais ativos posso acompanhar?',
-    answer: 'As telas e o catálogo implementados contemplam ações e fundos imobiliários (FIIs).',
+    q: 'O InvestTrack é uma corretora?',
+    a: 'Não. A plataforma permite registrar operações e acompanhar posições. As telas atuais não executam ordens nem movimentam dinheiro.',
   },
   {
-    question: 'Como começo a organizar minha carteira?',
-    answer: 'Crie sua conta, cadastre uma corretora e registre as compras e vendas que deseja acompanhar.',
+    q: 'Preciso conectar minha conta da corretora?',
+    a: 'Não há conexão automática nas telas atuais. Você cadastra suas corretoras e registra as operações que deseja acompanhar.',
   },
   {
-    question: 'Quais dados aparecem nas posições?',
-    answer: 'A tela apresenta os campos retornados pela API, como quantidade, preço médio, preço atual, total investido, valor de mercado, resultado e rentabilidade. Valores ausentes são mostrados como indisponíveis.',
+    q: 'Quais ativos posso acompanhar?',
+    a: 'Ações e fundos imobiliários (FIIs) disponíveis no catálogo de busca por ticker.',
   },
   {
-    question: 'O InvestTrack executa compras ou recomenda ativos?',
-    answer: 'Não. As telas implementadas servem para registrar e acompanhar operações; não oferecem negociação nem recomendações de investimento.',
+    q: 'Posso usar mais de uma corretora?',
+    a: 'Sim. Cadastre suas corretoras e filtre as posições por corretora na carteira.',
   },
   {
-    question: 'Quais recursos ainda estão em desenvolvimento?',
-    answer: 'Proventos, extratos, evolução patrimonial e informações ampliadas de mercado ainda não estão disponíveis.',
+    q: 'O InvestTrack recomenda investimentos?',
+    a: 'Não. É uma ferramenta de registro e acompanhamento; não fornece recomendações de compra ou venda.',
+  },
+  {
+    q: 'Já mostra proventos e evolução do patrimônio?',
+    a: 'Ainda não. Proventos, extratos, evolução do patrimônio e informações ampliadas de mercado estão marcados como “Em breve”.',
   },
 ];

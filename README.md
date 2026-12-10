@@ -6,7 +6,7 @@ Aplicação web para organizar e acompanhar investimentos em ativos negociados n
 
 ## Funcionalidades implementadas
 
-- Landing pública em `/` com apresentação da plataforma, recursos implementados, prévias conceituais sem dados reais, glossário, roadmap e FAQ.
+- Landing pública em `/` com apresentação da plataforma, recursos implementados, prévias ilustrativas identificadas como fictícias, glossário, roadmap e FAQ.
 - Cadastro, login, encerramento de sessão e renovação automática da sessão.
 - Painel com resumo patrimonial e alocação por categoria, com opção para ocultar valores.
 - Cadastro, consulta, edição e ativação ou desativação de corretoras.
