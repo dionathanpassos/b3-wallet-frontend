@@ -51,6 +51,7 @@
 
 html { color-scheme: light; }
 html.dark { color-scheme: dark; }
+html.landing-smooth-scroll { scroll-behavior: smooth; }
 
 body {
   @apply bg-canvas font-sans text-ink antialiased;

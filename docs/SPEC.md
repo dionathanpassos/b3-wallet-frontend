@@ -55,7 +55,7 @@ src/
   utils/                       errors, format, jwt (genéricos)
   features/
     auth/          components/AuthShell · pages/Login, Register
-    landing/       components/LandingPreview · pages/Landing (página pública)
+    landing/       content.js · components (header, prévias e seções) · pages/Landing (página pública)
     dashboard/     components/SummaryBanner, AllocationCard · pages/Dashboard · services/dashboardService
     portfolio/     pages/Portfolio · services/positionService
     accounts/      components/AccountFormModal · pages/Accounts · services/accountService · index.js
@@ -89,7 +89,7 @@ src/
 
 Menu lateral (`components/layout/Layout.jsx`): itens ativos em `links`; itens ainda não implementados em `soon` (aparecem desabilitados com selo "Em breve": **Extratos, Proventos**, e **Configurações**). O título/subtítulo do cabeçalho vem do objeto `meta` por rota em `Layout.jsx`. As rotas ficam em `routes/AppRoutes.jsx`.
 
-A landing pública usa apenas conteúdo e uma prévia visual conceitual; não consulta nem simula dados da API. O login e o item Início levam ao Dashboard autenticado em `/inicio`.
+A landing pública apresenta recursos implementados, passos de uso, prévias conceituais do painel/formulários/tabelas, glossário, roadmap e FAQ; não consulta nem simula dados da API. As prévias usam ativos e valores fictícios do material de referência, identificados visivelmente como exemplos ilustrativos. A página usa os tokens de tema, navegação responsiva e respeita `prefers-reduced-motion`. O login e o item Início levam ao Dashboard autenticado em `/inicio`.
 
 ## 5. Autenticação (como funciona)
 
@@ -219,7 +219,7 @@ Replicar `features/assets/pages/Assets.jsx`, `features/transactions/pages/Transa
 ## 10. Status
 
 ### Concluído
-- Landing pública com apresentação do produto, recursos, FAQ e CTAs para cadastro/login.
+- Landing pública modular com apresentação do produto, recursos implementados, prévias de demonstração com dados fictícios identificados, glossário, roadmap, FAQ e CTAs para cadastro/login.
 - Autenticação (login, cadastro, refresh, logout, restauração de sessão).
 - Dashboard: faixa de resumo (patrimônio, investido, resultado, ocultar valores) e **alocação em meia-lua**.
 - Corretoras: listar, buscar, ordenar, criar, editar, ativar/desativar.
