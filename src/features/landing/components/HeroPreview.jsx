@@ -39,10 +39,7 @@ export default function HeroPreview() {
         aria-label="Exemplo ilustrativo com dados fictícios: patrimônio de R$ 48.250,00, total investido de R$ 44.000,00, resultado positivo de R$ 4.250,00, alocação de 58 por cento em ações e 42 por cento em FIIs, e posições de MXRF11, PETR4 e ITUB4."
         className="relative rounded-3xl border border-line bg-surface p-4 shadow-[0_30px_80px_-30px_rgba(23,52,36,0.35)] sm:p-6"
       >
-        <div className="mb-4 flex items-center justify-between gap-2">
-          <p className="text-sm font-bold text-ink">Resumo da carteira</p>
-          <span className="rounded-full bg-soft px-2.5 py-1 text-[10px] font-bold text-brand-text sm:text-xs">Exemplo ilustrativo</span>
-        </div>
+        
         <div className="flex items-start justify-between gap-4">
           <div><p className="text-sm text-muted">Patrimônio total</p><p className="mt-1 text-3xl font-extrabold tracking-tight tabular-nums sm:text-4xl">{formatCurrency(patrimony)}</p></div>
           <span className="inline-flex min-h-9 items-center gap-2 rounded-lg border border-line px-3 text-xs font-semibold text-muted"><EyeOff className="h-4 w-4" aria-hidden="true" /> Ocultar valores</span>
@@ -73,7 +70,7 @@ export default function HeroPreview() {
         <CheckCircle2 className="h-6 w-6 shrink-0 text-emerald-500" />
         <div className="text-sm"><p className="font-bold">Compra registrada</p><p className="text-muted">100 × MXRF11 por R$ 10,15</p></div>
       </div>
-      <p className="mt-12 text-center text-xs text-muted lg:text-right">Exemplo ilustrativo; não representa dados de uma carteira real.</p>
+      <p className="mt-12 text-center text-xs text-muted lg:text-right">Exemplo com dados ilustrativos.</p>
     </div>
   );
 }

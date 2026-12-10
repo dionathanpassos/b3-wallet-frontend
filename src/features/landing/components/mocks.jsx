@@ -3,10 +3,6 @@ import { formatCurrency, formatDate } from '@/utils/format';
 
 const frame = 'mx-auto w-full max-w-md rounded-2xl border border-line bg-surface shadow-[0_24px_60px_-28px_rgba(23,52,36,0.3)]';
 
-function ExampleNotice() {
-  return <p className="rounded-lg bg-soft px-3 py-2 text-xs font-semibold leading-relaxed text-brand-text">Exemplo ilustrativo. Os ativos e valores abaixo são fictícios.</p>;
-}
-
 function Block({ label, children }) {
   return <div><p className="mb-1.5 font-medium text-ink">{label}</p>{children}</div>;
 }
@@ -19,7 +15,7 @@ export function TransactionMock() {
   const exampleDate = formatDate('2026-12-09');
   return (
     <div role="img" aria-label={`Exemplo ilustrativo fictício do formulário de transação: ativo MXRF11, corretora Rico, compra de 100 cotas a ${formatCurrency(10.15)}, total de ${formatCurrency(1015)} em ${exampleDate}.`} className={`${frame} p-5 sm:p-6`}>
-      <div className="mb-4"><ExampleNotice /></div>
+      
       <p className="text-lg font-bold text-ink">Nova transação</p>
       <div className="mt-5 space-y-4 text-sm">
         <Block label="Ativo">
@@ -51,7 +47,6 @@ const ROWS = [
 export function PortfolioMock() {
   return (
     <div role="img" aria-label="Exemplo ilustrativo com posições e valores fictícios na tabela Minha carteira." className={`${frame} max-w-xl overflow-hidden`}>
-      <div className="border-b border-line p-4"><ExampleNotice /></div>
       <div aria-hidden="true" className="flex flex-wrap gap-2 border-b border-line p-4 text-sm"><span className="rounded-lg border border-line px-3.5 py-2 text-muted">Todas as corretoras</span><span className="rounded-lg border border-line px-3.5 py-2 text-muted">Todos os tipos</span></div>
       <div className="overflow-x-auto">
         <table className="w-full min-w-[34rem] text-left text-sm">

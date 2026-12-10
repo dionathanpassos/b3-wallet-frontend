@@ -77,10 +77,10 @@ export const TERMS = [
 ];
 
 export const ROADMAP = [
-  { title: 'Proventos', text: 'Consulta de proventos ainda não está disponível.' },
-  { title: 'Extratos', text: 'A tela dedicada a extratos ainda não está disponível.' },
-  { title: 'Evolução do patrimônio', text: 'A série histórica de evolução patrimonial ainda não está disponível.' },
-  { title: 'Mercado', text: 'Informações ampliadas de mercado ainda não estão disponíveis.' },
+  { title: 'Proventos', text: 'Dividendos, JCP e rendimentos de FIIs recebidos, com histórico e calendário de pagamentos.' },
+  { title: 'Extratos', text: 'Uma visão cronológica de tudo o que aconteceu na sua carteira, por período.' },
+  { title: 'Evolução do patrimônio', text: 'Um gráfico mostrando como a sua carteira cresceu ao longo dos meses.' },
+  { title: 'Mercado', text: 'Ibovespa e as maiores altas e baixas do dia ao lado da sua carteira.' },
 ];
 
 export const FAQ = [
