@@ -5,4 +5,8 @@ export const dashboardService = {
   summary: async (signal) => (await api.get('/dashboard/summary', { signal })).data,
   // { totalPatrimony, items: [{ category, amount }] }
   allocation: async (signal) => (await api.get('/dashboard/allocation', { signal })).data,
+  // [{ snapshotDate, totalInvested, totalMarketValue }]
+  evolution: async ({ period = 'TWELVE_MONTHS', accountId } = {}, signal) => (
+    await api.get('/dashboard/evolution', { params: { period, accountId }, signal })
+  ).data,
 };
