@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
-import { ArrowDownAZ, ArrowUpAZ, ChevronLeft, ChevronRight, Landmark, Pencil, Plus, Power, PowerOff, Search } from 'lucide-react';
-import { Alert, Button, Modal, StatusBadge } from '@/components/ui';
+import { ArrowDownAZ, ArrowUpAZ, ChevronLeft, ChevronRight, Landmark, Pencil, Plus, Search } from 'lucide-react';
+import { Alert, Button, StatusBadge } from '@/components/ui';
 import AccountFormModal from '../components/AccountFormModal';
 import { accountService, isAccountActive } from '../services/accountService';
 import { useToast } from '@/context/ToastContext';
@@ -23,7 +23,6 @@ export default function Accounts() {
 
   const [formOpen, setFormOpen] = useState(false);
   const [editing, setEditing] = useState(null);
-  const [confirming, setConfirming] = useState(null);
   const [busyId, setBusyId] = useState(null);
 
   // Busca com debounce
@@ -62,17 +61,24 @@ export default function Accounts() {
   }
 
   async function changeStatus(account, activate) {
+    const previousStatus = isAccountActive(account);
+    setData((current) => current && ({
+      ...current,
+      content: current.content.map((item) => item.id === account.id ? { ...item, active: activate } : item),
+    }));
     setBusyId(account.id);
     try {
       if (activate) await accountService.activate(account.id);
       else await accountService.deactivate(account.id);
       toast(activate ? 'Corretora ativada.' : 'Corretora desativada.');
-      reload();
     } catch (err) {
+      setData((current) => current && ({
+        ...current,
+        content: current.content.map((item) => item.id === account.id ? { ...item, active: previousStatus } : item),
+      }));
       toast(parseApiError(err).message, 'error');
     } finally {
       setBusyId(null);
-      setConfirming(null);
     }
   }
 
@@ -141,20 +147,28 @@ export default function Accounts() {
                     <tr key={account.id} className="border-b border-line last:border-0">
                       <td className="px-5 py-4 font-semibold">{account.name}</td>
                       <td className="hidden px-5 py-4 text-muted md:table-cell">{account.description || '—'}</td>
-                      <td className="px-5 py-4"><StatusBadge active={active} /></td>
+                      <td className="px-5 py-4">
+                        <div className="flex items-center gap-3">
+                          <StatusBadge active={active} />
+                          <button
+                            type="button"
+                            role="switch"
+                            aria-checked={active}
+                            aria-label={`${active ? 'Desativar' : 'Ativar'} ${account.name}`}
+                            title={`${active ? 'Desativar' : 'Ativar'} ${account.name}`}
+                            disabled={busyId === account.id}
+                            onClick={() => changeStatus(account, !active)}
+                            className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-surface disabled:cursor-wait disabled:opacity-60 ${active ? 'bg-emerald-600' : 'bg-slate-300 dark:bg-slate-600'}`}
+                          >
+                            <span className={`inline-block h-4 w-4 transform rounded-full bg-white shadow transition-transform ${active ? 'translate-x-6' : 'translate-x-1'}`} />
+                          </button>
+                          {busyId === account.id && <span className="text-xs text-muted">Salvando…</span>}
+                        </div>
+                      </td>
                       <td className="px-5 py-4">
                         <div className="flex justify-end gap-1">
                           <button onClick={() => openEdit(account)} aria-label={`Editar ${account.name}`} title="Editar" className="rounded-lg p-2 text-muted hover:bg-soft hover:text-ink">
                             <Pencil className="h-[18px] w-[18px]" />
-                          </button>
-                          <button
-                            disabled={busyId === account.id}
-                            onClick={() => (active ? setConfirming(account) : changeStatus(account, true))}
-                            aria-label={`${active ? 'Desativar' : 'Ativar'} ${account.name}`}
-                            title={active ? 'Desativar' : 'Ativar'}
-                            className="rounded-lg p-2 text-muted hover:bg-soft hover:text-ink disabled:opacity-50"
-                          >
-                            {active ? <PowerOff className="h-[18px] w-[18px]" /> : <Power className="h-[18px] w-[18px]" />}
                           </button>
                         </div>
                       </td>
@@ -183,15 +197,6 @@ export default function Accounts() {
 
       <AccountFormModal open={formOpen} account={editing} onClose={() => setFormOpen(false)} onSaved={onSaved} />
 
-      <Modal open={!!confirming} onClose={() => setConfirming(null)} title="Desativar corretora?">
-        <p className="text-sm text-muted">
-          <strong className="text-ink">{confirming?.name}</strong> deixará de aparecer como opção ao registrar novas transações. Você pode ativá-la novamente quando quiser.
-        </p>
-        <div className="mt-6 flex justify-end gap-2">
-          <Button variant="ghost" onClick={() => setConfirming(null)}>Cancelar</Button>
-          <Button variant="danger" loading={busyId === confirming?.id} onClick={() => changeStatus(confirming, false)}>Desativar</Button>
-        </div>
-      </Modal>
     </div>
   );
 }
