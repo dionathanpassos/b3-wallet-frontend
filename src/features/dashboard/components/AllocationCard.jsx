@@ -1,49 +1,18 @@
 import { Link } from 'react-router-dom';
 import { Landmark } from 'lucide-react';
+import { Cell, Pie, PieChart, ResponsiveContainer, Tooltip } from 'recharts';
 import { Alert } from '@/components/ui';
 import { formatCurrency, formatPercent, MASK } from '@/utils/format';
 
-const CX = 110;
-const CY = 110;
-const OUTER = 104;
-const INNER = 66;
-
-const polar = (radius, theta) => [CX + radius * Math.cos(theta), CY - radius * Math.sin(theta)];
-
-// Setor anelar entre os ângulos t1 > t2 (π = esquerda, 0 = direita)
-function sector(t1, t2) {
-  const [ox1, oy1] = polar(OUTER, t1);
-  const [ox2, oy2] = polar(OUTER, t2);
-  const [ix2, iy2] = polar(INNER, t2);
-  const [ix1, iy1] = polar(INNER, t1);
-  const large = t1 - t2 > Math.PI ? 1 : 0;
-  return `M${ox1} ${oy1} A${OUTER} ${OUTER} 0 ${large} 1 ${ox2} ${oy2} L${ix2} ${iy2} A${INNER} ${INNER} 0 ${large} 0 ${ix1} ${iy1} Z`;
-}
-
 const color = (i) => `rgb(var(--chart-${(i % 6) + 1}))`;
 
-function HalfDonut({ segments, total, hidden }) {
-  let start = Math.PI;
-  const paths = segments.map((s, i) => {
-    const end = start - (s.amount / total) * Math.PI;
-    const d = sector(start, end);
-    start = end;
-    return (
-      <path key={s.category} d={d} fill={color(i)} stroke="rgb(var(--surface))" strokeWidth="3">
-        <title>{`${s.category}: ${hidden ? MASK : formatCurrency(s.amount)}`}</title>
-      </path>
-    );
-  });
-
+function AllocationTooltip({ active, payload, hidden }) {
+  if (!active || !payload?.length) return null;
+  const segment = payload[0].payload;
   return (
-    <div className="relative mx-auto w-full max-w-[300px]">
-      <svg viewBox="0 0 220 114" className="w-full" role="img" aria-label="Distribuição do patrimônio por categoria">
-        {paths}
-      </svg>
-      <div className="absolute inset-x-0 bottom-0 text-center">
-        <p className="text-xl font-extrabold tracking-tight">{hidden ? MASK : formatCurrency(total)}</p>
-        <p className="text-xs text-muted">Patrimônio total</p>
-      </div>
+    <div className="rounded-lg border border-line bg-surface px-3 py-2 text-sm shadow-lg">
+      <p className="font-semibold text-ink">{segment.category}</p>
+      <p className="text-muted">{hidden ? MASK : formatCurrency(segment.amount)}</p>
     </div>
   );
 }
@@ -51,33 +20,33 @@ function HalfDonut({ segments, total, hidden }) {
 export default function AllocationCard({ state, hidden }) {
   const { data, loading, error, reload } = state;
   const today = new Intl.DateTimeFormat('pt-BR', { day: 'numeric', month: 'long', year: 'numeric' }).format(new Date());
-
   const segments = (data?.items ?? [])
-    .filter((i) => Number(i.amount) > 0)
+    .map((item) => ({ ...item, amount: Number(item.amount) }))
+    .filter((item) => item.amount > 0)
     .sort((a, b) => b.amount - a.amount);
-  const total = segments.reduce((sum, s) => sum + Number(s.amount), 0);
+  const total = segments.reduce((sum, segment) => sum + segment.amount, 0);
 
   return (
-    <section className="rounded-2xl border border-line bg-surface p-5 sm:p-6" aria-label="Minha carteira">
+    <section className="flex h-[380px] md:h-[320px] min-w-0 flex-col rounded-2xl border border-line bg-surface p-5 sm:p-6" aria-label="Minha carteira">
       <h2 className="text-xl font-extrabold tracking-tight">Minha Carteira</h2>
       <p className="text-sm text-muted">{today}</p>
 
-      <div className="mt-6">
+      <div className="mt-auto min-h-0 flex-1 pt-2">
         {loading && !data && (
-          <div className="grid items-center gap-8 md:grid-cols-2" aria-busy="true">
-            <div className="mx-auto h-32 w-full max-w-[300px] animate-pulse rounded-t-full bg-soft" />
+          <div className="grid h-full min-h-0 items-center gap-4 md:grid-cols-2" aria-busy="true">
+            <div className="h-full min-h-0 w-full animate-pulse rounded-2xl bg-soft" />
             <div className="space-y-4">{[0, 1, 2].map((i) => <div key={i} className="h-5 animate-pulse rounded bg-soft" />)}</div>
           </div>
         )}
 
         {error && (
-          <Alert>
-            {error} <button onClick={reload} className="font-semibold underline">Tentar novamente</button>
-          </Alert>
+          <div className="flex h-full min-h-0 items-center">
+            <Alert>{error} <button onClick={reload} className="font-semibold underline">Tentar novamente</button></Alert>
+          </div>
         )}
 
         {data && segments.length === 0 && (
-          <div className="flex flex-col items-center py-8 text-center">
+          <div className="flex h-full min-h-0 flex-col items-center justify-center text-center">
             <span className="mb-3 flex h-12 w-12 items-center justify-center rounded-xl bg-soft text-brand-text"><Landmark className="h-6 w-6" /></span>
             <p className="font-bold">Sua carteira ainda está vazia</p>
             <p className="mt-1 max-w-xs text-sm text-muted">Cadastre uma corretora e registre suas primeiras transações para ver a distribuição aqui.</p>
@@ -86,15 +55,41 @@ export default function AllocationCard({ state, hidden }) {
         )}
 
         {data && segments.length > 0 && (
-          <div className="grid items-center gap-8 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
-            <HalfDonut segments={segments} total={total} hidden={hidden} />
-            <ul className="space-y-3.5">
-              {segments.map((s, i) => (
-                <li key={s.category} className="grid grid-cols-[auto_1fr_auto_3.5rem] items-center gap-x-3 text-sm">
-                  <span className="h-3.5 w-3.5 rounded-[3px]" style={{ background: color(i) }} aria-hidden="true" />
-                  <span className="font-semibold">{s.category}</span>
-                  <span className="text-right tabular-nums text-muted">{hidden ? MASK : formatCurrency(s.amount)}</span>
-                  <span className="text-right font-semibold tabular-nums">{formatPercent((s.amount / total) * 100, { digits: 1 })}</span>
+          <div className="grid h-full min-h-0 grid-rows-[minmax(0,1fr)_auto] items-end gap-4 md:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] md:grid-rows-1 md:gap-6">
+            <div className="relative h-full min-h-0 min-w-0" role="img" aria-label="Distribuição do patrimônio por categoria">
+              <ResponsiveContainer width="100%" height="100%">
+                <PieChart>
+                  <Pie
+                    data={segments}
+                    dataKey="amount"
+                    nameKey="category"
+                    cx="50%"
+                    cy="100%"
+                    startAngle={180}
+                    endAngle={0}
+                    innerRadius={115}
+                    outerRadius={165}
+                    paddingAngle={1}
+                    stroke="rgb(var(--surface))"
+                    strokeWidth={3}
+                  >
+                    {segments.map((segment, index) => <Cell key={segment.category} fill={color(index)} />)}
+                  </Pie>
+                  <Tooltip content={<AllocationTooltip hidden={hidden} />} />
+                </PieChart>
+              </ResponsiveContainer>
+              <div className="pointer-events-none absolute inset-x-0 top-[76%] -translate-y-1/2 text-center">
+                <p className="text-lg font-extrabold tracking-tight sm:text-xl">{hidden ? MASK : formatCurrency(total)}</p>
+                <p className="text-xs text-muted">Patrimônio total</p>
+              </div>
+            </div>
+            <ul className="space-y-3.5 pb-2">
+              {segments.map((segment, index) => (
+                <li key={segment.category} className="grid grid-cols-[auto_1fr_auto_3.5rem] items-center gap-x-3 text-sm">
+                  <span className="h-3.5 w-3.5 rounded-[3px]" style={{ background: color(index) }} aria-hidden="true" />
+                  <span className="font-semibold">{segment.category}</span>
+                  <span className="text-right tabular-nums text-muted">{hidden ? MASK : formatCurrency(segment.amount)}</span>
+                  <span className="text-right font-semibold tabular-nums">{formatPercent((segment.amount / total) * 100, { digits: 1 })}</span>
                 </li>
               ))}
             </ul>
