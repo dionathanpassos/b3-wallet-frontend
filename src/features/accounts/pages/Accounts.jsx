@@ -64,7 +64,9 @@ export default function Accounts() {
     const previousStatus = isAccountActive(account);
     setData((current) => current && ({
       ...current,
-      content: current.content.map((item) => item.id === account.id ? { ...item, active: activate } : item),
+      content: current.content.map((item) => item.id === account.id
+        ? { ...item, active: activate, status: activate ? 'ACTIVE' : 'INACTIVE' }
+        : item),
     }));
     setBusyId(account.id);
     try {
@@ -74,7 +76,9 @@ export default function Accounts() {
     } catch (err) {
       setData((current) => current && ({
         ...current,
-        content: current.content.map((item) => item.id === account.id ? { ...item, active: previousStatus } : item),
+        content: current.content.map((item) => item.id === account.id
+          ? { ...item, active: previousStatus, status: previousStatus ? 'ACTIVE' : 'INACTIVE' }
+          : item),
       }));
       toast(parseApiError(err).message, 'error');
     } finally {
