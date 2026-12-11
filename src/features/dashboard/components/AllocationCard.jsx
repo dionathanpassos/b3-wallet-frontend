@@ -64,11 +64,11 @@ export default function AllocationCard({ state, hidden }) {
                     dataKey="amount"
                     nameKey="category"
                     cx="50%"
-                    cy="82%"
+                    cy="70%"
                     startAngle={180}
                     endAngle={0}
                     innerRadius="58%"
-                    outerRadius="88%"
+                    outerRadius="96%"
                     paddingAngle={1}
                     stroke="rgb(var(--surface))"
                     strokeWidth={3}
@@ -78,7 +78,7 @@ export default function AllocationCard({ state, hidden }) {
                   <Tooltip content={<AllocationTooltip hidden={hidden} />} />
                 </PieChart>
               </ResponsiveContainer>
-              <div className="pointer-events-none absolute inset-x-0 top-[83%] -translate-y-1/2 text-center">
+              <div className="pointer-events-none absolute inset-x-0 top-[80%] -translate-y-1/2 text-center">
                 <p className="text-lg font-extrabold tracking-tight sm:text-xl">{hidden ? MASK : formatCurrency(total)}</p>
                 <p className="text-xs text-muted">Patrimônio total</p>
               </div>
