@@ -34,7 +34,7 @@ function EvolutionTooltip({ active, payload, label, hidden }) {
 
 function EvolutionPlot({ points, hidden }) {
   return (
-    <div className="h-[300px] w-full min-w-0" role="img" aria-label="Gráfico da evolução patrimonial pelo valor de mercado da carteira">
+    <div className="h-full min-h-0 w-full min-w-0" role="img" aria-label="Gráfico da evolução patrimonial pelo valor de mercado da carteira">
       <ResponsiveContainer width="100%" height="100%">
         <AreaChart data={points} margin={{ top: 16, right: 8, left: 4, bottom: 8 }}>
           <defs>
@@ -66,7 +66,7 @@ export default function EvolutionCard({ hidden }) {
   const lastValue = points.length ? points[points.length - 1].totalMarketValue : null;
 
   return (
-    <section className="flex h-full min-w-0 flex-col rounded-2xl border border-line bg-surface p-5 sm:p-6" aria-labelledby="evolution-title">
+    <section className="flex h-[320px] min-w-0 flex-col rounded-2xl border border-line bg-surface p-5 sm:p-6" aria-labelledby="evolution-title">
       <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-2 sm:grid-cols-[auto_minmax(0,1fr)_auto]">
         <div className="relative col-start-1 row-start-1">
           <button
@@ -104,10 +104,10 @@ export default function EvolutionCard({ hidden }) {
         </select>
       </div>
 
-      <div className="mt-3 flex flex-1 flex-col border-t border-line pt-2">
-        {state.loading && <div className="flex min-h-[300px] flex-col justify-end gap-4 py-5" aria-busy="true" role="status" aria-label="Carregando evolução patrimonial"><div className="h-28 animate-pulse rounded-t-xl bg-soft" /><div className="h-3 w-1/3 animate-pulse rounded bg-soft" /></div>}
-        {state.error && <div className="flex min-h-[300px] items-center"><Alert>{state.error} <button onClick={state.reload} className="font-semibold underline">Tentar novamente</button></Alert></div>}
-        {state.data && points.length === 0 && !state.loading && !state.error && <div className="flex min-h-[300px] flex-col items-center justify-center text-center"><span className="mb-3 flex h-12 w-12 items-center justify-center rounded-xl bg-soft text-brand-text"><LineChart className="h-6 w-6" aria-hidden="true" /></span><p className="font-bold">Ainda não há dados para este período</p><p className="mt-1 max-w-xs text-sm text-muted">Quando houver registros de evolução da carteira, eles aparecerão neste gráfico.</p></div>}
+      <div className="mt-auto flex min-h-0 flex-1 flex-col border-t border-line pt-2">
+        {state.loading && <div className="flex min-h-0 flex-1 flex-col justify-end gap-3 py-3" aria-busy="true" role="status" aria-label="Carregando evolução patrimonial"><div className="h-24 animate-pulse rounded-t-xl bg-soft" /><div className="h-3 w-1/3 animate-pulse rounded bg-soft" /></div>}
+        {state.error && <div className="flex min-h-0 flex-1 items-center"><Alert>{state.error} <button onClick={state.reload} className="font-semibold underline">Tentar novamente</button></Alert></div>}
+        {state.data && points.length === 0 && !state.loading && !state.error && <div className="flex min-h-0 flex-1 flex-col items-center justify-center text-center"><span className="mb-2 flex h-10 w-10 items-center justify-center rounded-xl bg-soft text-brand-text"><LineChart className="h-5 w-5" aria-hidden="true" /></span><p className="font-bold">Ainda não há dados para este período</p><p className="mt-1 max-w-xs text-sm text-muted">Quando houver registros de evolução da carteira, eles aparecerão neste gráfico.</p></div>}
         {points.length > 0 && !state.loading && !state.error && (
           <>
             <EvolutionPlot points={points} hidden={hidden} />

@@ -27,26 +27,26 @@ export default function AllocationCard({ state, hidden }) {
   const total = segments.reduce((sum, segment) => sum + segment.amount, 0);
 
   return (
-    <section className="flex h-full min-w-0 flex-col rounded-2xl border border-line bg-surface p-5 sm:p-6" aria-label="Minha carteira">
+    <section className="flex h-[320px] min-w-0 flex-col rounded-2xl border border-line bg-surface p-5 sm:p-6" aria-label="Minha carteira">
       <h2 className="text-xl font-extrabold tracking-tight">Minha Carteira</h2>
       <p className="text-sm text-muted">{today}</p>
 
-      <div className="mt-4 flex-1">
+      <div className="mt-auto min-h-0 flex-1 pt-2">
         {loading && !data && (
-          <div className="grid min-h-[300px] items-center gap-8 md:grid-cols-2" aria-busy="true">
-            <div className="h-[300px] w-full animate-pulse rounded-2xl bg-soft" />
+          <div className="grid h-full min-h-0 items-center gap-4 md:grid-cols-2" aria-busy="true">
+            <div className="h-full min-h-0 w-full animate-pulse rounded-2xl bg-soft" />
             <div className="space-y-4">{[0, 1, 2].map((i) => <div key={i} className="h-5 animate-pulse rounded bg-soft" />)}</div>
           </div>
         )}
 
         {error && (
-          <div className="flex min-h-[300px] items-center">
+          <div className="flex h-full min-h-0 items-center">
             <Alert>{error} <button onClick={reload} className="font-semibold underline">Tentar novamente</button></Alert>
           </div>
         )}
 
         {data && segments.length === 0 && (
-          <div className="flex min-h-[300px] flex-col items-center justify-center text-center">
+          <div className="flex h-full min-h-0 flex-col items-center justify-center text-center">
             <span className="mb-3 flex h-12 w-12 items-center justify-center rounded-xl bg-soft text-brand-text"><Landmark className="h-6 w-6" /></span>
             <p className="font-bold">Sua carteira ainda está vazia</p>
             <p className="mt-1 max-w-xs text-sm text-muted">Cadastre uma corretora e registre suas primeiras transações para ver a distribuição aqui.</p>
@@ -55,8 +55,8 @@ export default function AllocationCard({ state, hidden }) {
         )}
 
         {data && segments.length > 0 && (
-          <div className="grid items-center gap-4 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] md:gap-6">
-            <div className="relative h-[300px] min-w-0" role="img" aria-label="Distribuição do patrimônio por categoria">
+          <div className="grid h-full min-h-0 items-end gap-4 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] md:gap-6">
+            <div className="relative h-full min-h-0 min-w-0" role="img" aria-label="Distribuição do patrimônio por categoria">
               <ResponsiveContainer width="100%" height="100%">
                 <PieChart>
                   <Pie
@@ -64,11 +64,11 @@ export default function AllocationCard({ state, hidden }) {
                     dataKey="amount"
                     nameKey="category"
                     cx="50%"
-                    cy="68%"
+                    cy="82%"
                     startAngle={180}
                     endAngle={0}
                     innerRadius="58%"
-                    outerRadius="90%"
+                    outerRadius="88%"
                     paddingAngle={1}
                     stroke="rgb(var(--surface))"
                     strokeWidth={3}
@@ -78,12 +78,12 @@ export default function AllocationCard({ state, hidden }) {
                   <Tooltip content={<AllocationTooltip hidden={hidden} />} />
                 </PieChart>
               </ResponsiveContainer>
-              <div className="pointer-events-none absolute inset-x-0 top-[69%] -translate-y-1/2 text-center">
+              <div className="pointer-events-none absolute inset-x-0 top-[83%] -translate-y-1/2 text-center">
                 <p className="text-lg font-extrabold tracking-tight sm:text-xl">{hidden ? MASK : formatCurrency(total)}</p>
                 <p className="text-xs text-muted">Patrimônio total</p>
               </div>
             </div>
-            <ul className="space-y-3.5">
+            <ul className="space-y-3.5 pb-2">
               {segments.map((segment, index) => (
                 <li key={segment.category} className="grid grid-cols-[auto_1fr_auto_3.5rem] items-center gap-x-3 text-sm">
                   <span className="h-3.5 w-3.5 rounded-[3px]" style={{ background: color(index) }} aria-hidden="true" />
