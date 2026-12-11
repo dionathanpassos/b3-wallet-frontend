@@ -27,7 +27,7 @@ export default function AllocationCard({ state, hidden }) {
   const total = segments.reduce((sum, segment) => sum + segment.amount, 0);
 
   return (
-    <section className="flex h-[320px] min-w-0 flex-col rounded-2xl border border-line bg-surface p-5 sm:p-6" aria-label="Minha carteira">
+    <section className="flex h-[380px] md:h-[320px] min-w-0 flex-col rounded-2xl border border-line bg-surface p-5 sm:p-6" aria-label="Minha carteira">
       <h2 className="text-xl font-extrabold tracking-tight">Minha Carteira</h2>
       <p className="text-sm text-muted">{today}</p>
 
@@ -55,7 +55,7 @@ export default function AllocationCard({ state, hidden }) {
         )}
 
         {data && segments.length > 0 && (
-          <div className="grid h-full min-h-0 grid-rows-[minmax(0,1fr)_auto] items-end gap-4 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] md:grid-rows-1 md:gap-6">
+          <div className="grid h-full min-h-0 grid-rows-[minmax(0,1fr)_auto] items-end gap-4 md:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] md:grid-rows-1 md:gap-6">
             <div className="relative h-full min-h-0 min-w-0" role="img" aria-label="Distribuição do patrimônio por categoria">
               <ResponsiveContainer width="100%" height="100%">
                 <PieChart>
@@ -64,11 +64,11 @@ export default function AllocationCard({ state, hidden }) {
                     dataKey="amount"
                     nameKey="category"
                     cx="50%"
-                    cy="64%"
+                    cy="100%"
                     startAngle={180}
                     endAngle={0}
-                    innerRadius="58%"
-                    outerRadius="96%"
+                    innerRadius={115}
+                    outerRadius={165}
                     paddingAngle={1}
                     stroke="rgb(var(--surface))"
                     strokeWidth={3}
