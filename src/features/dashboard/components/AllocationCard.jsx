@@ -55,7 +55,7 @@ export default function AllocationCard({ state, hidden }) {
         )}
 
         {data && segments.length > 0 && (
-          <div className="grid h-full min-h-0 items-end gap-4 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] md:gap-6">
+          <div className="grid h-full min-h-0 grid-rows-[minmax(0,1fr)_auto] items-end gap-4 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] md:grid-rows-1 md:gap-6">
             <div className="relative h-full min-h-0 min-w-0" role="img" aria-label="Distribuição do patrimônio por categoria">
               <ResponsiveContainer width="100%" height="100%">
                 <PieChart>
@@ -64,7 +64,7 @@ export default function AllocationCard({ state, hidden }) {
                     dataKey="amount"
                     nameKey="category"
                     cx="50%"
-                    cy="70%"
+                    cy="64%"
                     startAngle={180}
                     endAngle={0}
                     innerRadius="58%"
@@ -78,7 +78,7 @@ export default function AllocationCard({ state, hidden }) {
                   <Tooltip content={<AllocationTooltip hidden={hidden} />} />
                 </PieChart>
               </ResponsiveContainer>
-              <div className="pointer-events-none absolute inset-x-0 top-[80%] -translate-y-1/2 text-center">
+              <div className="pointer-events-none absolute inset-x-0 top-[76%] -translate-y-1/2 text-center">
                 <p className="text-lg font-extrabold tracking-tight sm:text-xl">{hidden ? MASK : formatCurrency(total)}</p>
                 <p className="text-xs text-muted">Patrimônio total</p>
               </div>
