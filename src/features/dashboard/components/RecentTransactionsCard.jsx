@@ -1,11 +1,10 @@
 import { ArrowRight, ReceiptText } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { Alert } from '@/components/ui';
+import { AssetLogo } from '@/features/assets';
+import { transactionService, TransactionTypeBadge, txAsset } from '@/features/transactions';
 import { useAsync } from '@/hooks/useAsync';
 import { formatCurrency, formatDate, formatNumber } from '@/utils/format';
-import { transactionService } from '@/features/transactions/services/transactionService';
-import TransactionTypeBadge from '@/features/transactions/components/TransactionTypeBadge';
-import { txAsset } from '@/features/transactions/utils/transactions';
 
 const loadRecentTransactions = (signal) => transactionService.list({
   size: 5,
@@ -69,18 +68,26 @@ export default function RecentTransactionsCard() {
         <ul className="divide-y divide-line px-4 sm:px-5">
           {items.map((transaction) => {
             const asset = txAsset(transaction);
+            const details = `${formatDate(transaction.transactionDate)} · Qtd. ${formatNumber(transaction.quantity)}`;
             return (
               <li key={transaction.id} className="flex min-w-0 items-center justify-between gap-3 py-2">
-                <div className="flex min-w-0 flex-1 flex-col gap-0.5 sm:flex-row sm:items-center sm:gap-2">
-                  <div className="flex shrink-0 flex-wrap items-center gap-2">
-                    {asset.ticker
-                      ? <Link to={`/ativos/${encodeURIComponent(asset.ticker)}`} className="font-bold text-brand-text hover:underline">{asset.ticker}</Link>
-                      : <span className="font-bold">Ativo #{transaction.assetId}</span>}
-                    <TransactionTypeBadge type={transaction.type} />
+                <div className="flex min-w-0 flex-1 items-center gap-2">
+                  <AssetLogo asset={asset.logo} size="sm" />
+                  <div className="min-w-0 flex-1 sm:flex sm:items-center sm:gap-3">
+                    <div className="min-w-0 sm:w-36 sm:shrink-0">
+                      <div className="flex min-w-0 items-center gap-2">
+                        {asset.ticker
+                          ? <Link to={`/ativos/${encodeURIComponent(asset.ticker)}`} className="shrink-0 font-bold text-brand-text hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand">{asset.ticker}</Link>
+                          : <span className="shrink-0 font-bold">Ativo #{transaction.assetId}</span>}
+                        <TransactionTypeBadge type={transaction.type} />
+                      </div>
+                      {asset.name && <p className="hidden truncate text-[11px] text-muted sm:block" title={asset.name}>{asset.name}</p>}
+                      <p className="mt-0.5 truncate text-[11px] text-muted sm:hidden" title={[asset.name, details].filter(Boolean).join(' · ')}>
+                        {asset.name ? `${asset.name} · ` : ''}{details}
+                      </p>
+                    </div>
+                    <p className="hidden min-w-0 truncate text-xs text-muted sm:block">{details}</p>
                   </div>
-                  <p className="truncate text-[11px] text-muted sm:text-xs">
-                    {formatDate(transaction.transactionDate)} · Qtd. {formatNumber(transaction.quantity)}
-                  </p>
                 </div>
                 <span className="shrink-0 text-right text-sm font-bold tabular-nums sm:text-base">{formatCurrency(transaction.totalAmount)}</span>
               </li>
