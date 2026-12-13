@@ -28,7 +28,7 @@ export default function Dashboard() {
           <AllocationCard state={allocation} hidden={hidden} />
         </div>
         <div className="order-2 min-w-0 xl:col-start-1 xl:row-start-2">
-          <RecentTransactionsCard />
+          <RecentTransactionsCard hidden={hidden} />
         </div>
         <div className="order-3 min-w-0 xl:col-start-2 xl:row-start-1">
           <EvolutionCard hidden={hidden} />

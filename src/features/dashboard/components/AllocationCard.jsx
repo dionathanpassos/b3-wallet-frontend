@@ -28,7 +28,7 @@ export default function AllocationCard({ state, hidden }) {
 
   return (
     <section className="flex h-[380px] md:h-[320px] min-w-0 flex-col rounded-2xl border border-line bg-surface p-5 sm:p-6" aria-label="Minha carteira">
-      <div className="flex items-start justify-between gap-3 border-b border-line pb-3 xl:min-h-16 xl:items-center xl:pb-0">
+      <div className="flex items-start justify-between gap-3 border-b border-line pb-3 xl:h-16 xl:min-h-0 xl:shrink-0 xl:items-center xl:pb-0">
         <div className="min-w-0">
           <h2 className="whitespace-nowrap text-lg font-extrabold tracking-tight sm:text-xl">Minha Carteira</h2>
           <p className="text-sm text-muted">{today}</p>

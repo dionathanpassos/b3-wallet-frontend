@@ -1,10 +1,11 @@
 import { ArrowRight, ReceiptText } from 'lucide-react';
+import { Fragment } from 'react';
 import { Link } from 'react-router-dom';
 import { Alert } from '@/components/ui';
 import { AssetLogo } from '@/features/assets';
 import { transactionService, TransactionTypeBadge, txAsset } from '@/features/transactions';
 import { useAsync } from '@/hooks/useAsync';
-import { formatCurrency, formatDate, formatNumber } from '@/utils/format';
+import { formatCurrency, formatDate, formatNumber, MASK } from '@/utils/format';
 
 const loadRecentTransactions = (signal) => transactionService.list({
   size: 5,
@@ -19,37 +20,35 @@ function HeaderLink() {
   );
 }
 
-export default function RecentTransactionsCard() {
+function LoadingRows() {
+  return (
+    <div className="overflow-hidden" aria-busy="true" role="status" aria-label="Carregando negociações">
+      <table className="w-full table-fixed text-left text-xs sm:text-sm">
+        <thead><tr className="border-b border-line text-muted"><th className="px-3 py-3 font-medium sm:px-5">Ativo</th><th className="px-1 py-3 font-medium">Data</th><th className="px-1 py-3 font-medium">Tipo</th><th className="px-3 py-3 text-right font-medium sm:px-5">Total</th></tr></thead>
+        <tbody>{[0, 1, 2].map((row) => <tr key={row} className="border-b border-line last:border-0"><td colSpan={4} className="px-3 py-3 sm:px-5"><span className="block h-8 animate-pulse rounded bg-soft" /></td></tr>)}</tbody>
+      </table>
+    </div>
+  );
+}
+
+export default function RecentTransactionsCard({ hidden = false }) {
   const { data, loading, error, reload } = useAsync(loadRecentTransactions);
   const items = data?.content ?? [];
 
   return (
-    <section className="min-w-0 rounded-2xl border border-line bg-surface" aria-labelledby="recent-transactions-title">
-      <header className="flex items-center justify-between gap-3 border-b border-line px-4 py-3 sm:px-5">
+    <section className="min-w-0 overflow-hidden rounded-2xl border border-line bg-surface" aria-labelledby="recent-transactions-title">
+      <header className="flex items-center justify-between gap-3 border-b border-line px-4 py-2 sm:px-5">
         <h2 id="recent-transactions-title" className="text-lg font-bold tracking-tight">Últimas negociações</h2>
         <HeaderLink />
       </header>
 
-      {loading && !data && (
-        <ul className="divide-y divide-line px-4 sm:px-5" aria-label="Carregando negociações" aria-busy="true">
-          {[0, 1, 2, 3, 4].map((item) => (
-            <li key={item} className="flex items-center gap-3 py-3.5">
-              <span className="h-10 w-10 animate-pulse rounded-lg bg-soft" />
-              <span className="min-w-0 flex-1 space-y-2">
-                <span className="block h-4 w-32 animate-pulse rounded bg-soft" />
-                <span className="block h-3 w-48 max-w-full animate-pulse rounded bg-soft" />
-              </span>
-              <span className="h-4 w-20 animate-pulse rounded bg-soft" />
-            </li>
-          ))}
-        </ul>
-      )}
+      {loading && !data && <LoadingRows />}
 
       {error && (
         <div className="p-4 sm:p-5">
           <Alert>
             {error}{' '}
-            <button onClick={reload} className="font-semibold underline">Tentar novamente</button>
+            <button onClick={reload} className="min-h-11 font-semibold underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand">Tentar novamente</button>
           </Alert>
         </div>
       )}
@@ -65,35 +64,64 @@ export default function RecentTransactionsCard() {
       )}
 
       {items.length > 0 && (
-        <ul className="divide-y divide-line px-4 sm:px-5">
-          {items.map((transaction) => {
-            const asset = txAsset(transaction);
-            const details = `${formatDate(transaction.transactionDate)} · Qtd. ${formatNumber(transaction.quantity)}`;
-            return (
-              <li key={transaction.id} className="flex min-w-0 items-center justify-between gap-3 py-2">
-                <div className="flex min-w-0 flex-1 items-center gap-2">
-                  <AssetLogo asset={asset.logo} size="sm" />
-                  <div className="min-w-0 flex-1 sm:flex sm:items-center sm:gap-3">
-                    <div className="min-w-0 sm:w-36 sm:shrink-0">
-                      <div className="flex min-w-0 items-center gap-2">
-                        {asset.ticker
-                          ? <Link to={`/ativos/${encodeURIComponent(asset.ticker)}`} className="shrink-0 font-bold text-brand-text hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand">{asset.ticker}</Link>
-                          : <span className="shrink-0 font-bold">Ativo #{transaction.assetId}</span>}
-                        <TransactionTypeBadge type={transaction.type} />
+        <div className="overflow-x-auto">
+          <table className="w-full table-fixed text-left text-[11px] sm:text-sm">
+            <caption className="sr-only">As cinco negociações mais recentes</caption>
+            <colgroup>
+              <col className="w-[50%] sm:w-[34%] 2xl:w-[25%]" />
+              <col className="hidden sm:table-column sm:w-[20%] 2xl:w-[14%]" />
+              <col className="w-[22%] sm:w-[19%] 2xl:w-[14%]" />
+              <col className="hidden 2xl:table-column 2xl:w-[14%]" />
+              <col className="hidden 2xl:table-column 2xl:w-[16%]" />
+              <col className="w-[28%] sm:w-[27%] 2xl:w-[17%]" />
+            </colgroup>
+            <thead>
+              <tr className="border-b border-line text-muted">
+                <th scope="col" className="px-2 py-3 font-medium sm:px-5">Ativo</th>
+                <th scope="col" className="hidden whitespace-nowrap px-1 py-3 font-medium sm:table-cell sm:px-3">Data</th>
+                <th scope="col" className="px-1 py-3 font-medium sm:px-3">Tipo</th>
+                <th scope="col" className="hidden px-3 py-3 text-right font-medium 2xl:table-cell">Quantidade</th>
+                <th scope="col" className="hidden px-3 py-3 text-right font-medium 2xl:table-cell">Preço unitário</th>
+                <th scope="col" className="whitespace-nowrap px-2 py-3 text-right font-medium sm:px-5">Total</th>
+              </tr>
+            </thead>
+            <tbody className={loading ? 'opacity-50 transition-opacity' : 'transition-opacity'}>
+              {items.map((transaction) => {
+                const asset = txAsset(transaction);
+                const ticker = asset.ticker ?? `Ativo #${transaction.assetId}`;
+                return (
+                  <Fragment key={transaction.id}>
+                  <tr className="border-b border-line">
+                    <td className="px-2 py-2.5 sm:px-5 sm:py-3">
+                      <div className="flex min-w-0 items-center gap-2 sm:gap-3">
+                        <AssetLogo asset={asset.logo} size="sm" />
+                        <div className="min-w-0">
+                          {asset.ticker
+                            ? <Link to={`/ativos/${encodeURIComponent(asset.ticker)}`} className="block min-h-6 truncate font-bold text-brand-text hover:underline focus-visible:rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand" title={asset.ticker}>{asset.ticker}</Link>
+                            : <span className="block truncate font-bold" title={ticker}>{ticker}</span>}
+                          {asset.name && <p className="hidden max-w-36 truncate text-xs text-muted sm:block" title={asset.name}>{asset.name}</p>}
+                        </div>
                       </div>
-                      {asset.name && <p className="hidden truncate text-[11px] text-muted sm:block" title={asset.name}>{asset.name}</p>}
-                      <p className="mt-0.5 truncate text-[11px] text-muted sm:hidden" title={[asset.name, details].filter(Boolean).join(' · ')}>
-                        {asset.name ? `${asset.name} · ` : ''}{details}
-                      </p>
-                    </div>
-                    <p className="hidden min-w-0 truncate text-xs text-muted sm:block">{details}</p>
-                  </div>
-                </div>
-                <span className="shrink-0 text-right text-sm font-bold tabular-nums sm:text-base">{formatCurrency(transaction.totalAmount)}</span>
-              </li>
-            );
-          })}
-        </ul>
+                    </td>
+                    <td className="hidden whitespace-nowrap px-1 py-2.5 tabular-nums sm:table-cell sm:px-3 sm:py-3">{formatDate(transaction.transactionDate)}</td>
+                    <td className="px-1 py-2.5 sm:px-3 sm:py-3"><TransactionTypeBadge type={transaction.type} /></td>
+                    <td className="hidden whitespace-nowrap px-3 py-3 text-right tabular-nums 2xl:table-cell">{formatNumber(transaction.quantity)}</td>
+                    <td className="hidden whitespace-nowrap px-3 py-3 text-right tabular-nums 2xl:table-cell">{hidden ? MASK : formatCurrency(transaction.unitPrice)}</td>
+                    <td className="whitespace-nowrap px-2 py-2.5 text-right font-semibold tabular-nums sm:px-5 sm:py-3">{hidden ? MASK : formatCurrency(transaction.totalAmount)}</td>
+                  </tr>
+                  <tr className="hidden border-b border-line sm:table-row 2xl:hidden">
+                    <td colSpan={6} className="pb-2 pl-[3.25rem] pr-2 text-[10px] leading-4 text-muted">
+                      <span>Quantidade: <span className="tabular-nums text-ink">{formatNumber(transaction.quantity)}</span></span>
+                      <span className="mx-2" aria-hidden="true">·</span>
+                      <span>Preço unitário: <span className="tabular-nums text-ink">{hidden ? MASK : formatCurrency(transaction.unitPrice)}</span></span>
+                    </td>
+                  </tr>
+                  </Fragment>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
       )}
     </section>
   );

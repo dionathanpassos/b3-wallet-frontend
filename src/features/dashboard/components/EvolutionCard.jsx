@@ -67,7 +67,7 @@ export default function EvolutionCard({ hidden }) {
 
   return (
     <section className="flex h-[320px] min-w-0 flex-col rounded-2xl border border-line bg-surface p-5 sm:p-6" aria-labelledby="evolution-title">
-      <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-2 border-b border-line pb-2 sm:grid-cols-[auto_minmax(0,1fr)_auto] xl:min-h-16 xl:pb-0">
+      <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-2 border-b border-line pb-2 sm:grid-cols-[auto_minmax(0,1fr)_auto] xl:h-16 xl:min-h-0 xl:shrink-0 xl:pb-0">
         <div className="relative col-start-1 row-start-1">
           <button
             type="button"
