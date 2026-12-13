@@ -23,11 +23,17 @@ export default function Dashboard() {
   return (
     <div className="space-y-4">
       <SummaryBanner state={summary} hidden={hidden} onToggleHidden={toggleHidden} />
-      <div className="grid min-w-0 auto-rows-fr grid-cols-1 items-stretch gap-4 xl:grid-cols-2">
-        <AllocationCard state={allocation} hidden={hidden} />
-        <EvolutionCard hidden={hidden} />
+      <div className="grid min-w-0 grid-cols-1 gap-4 xl:grid-cols-2 xl:items-start">
+        <div className="min-w-0 xl:col-start-1 xl:row-start-1">
+          <AllocationCard state={allocation} hidden={hidden} />
+        </div>
+        <div className="order-2 min-w-0 xl:col-start-1 xl:row-start-2">
+          <RecentTransactionsCard />
+        </div>
+        <div className="order-3 min-w-0 xl:col-start-2 xl:row-start-1">
+          <EvolutionCard hidden={hidden} />
+        </div>
       </div>
-      <RecentTransactionsCard />
     </div>
   );
 }
