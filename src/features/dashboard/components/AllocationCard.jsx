@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { Landmark } from 'lucide-react';
+import { ArrowRight, Landmark } from 'lucide-react';
 import { Cell, Pie, PieChart, ResponsiveContainer, Tooltip } from 'recharts';
 import { Alert } from '@/components/ui';
 import { formatCurrency, formatPercent, MASK } from '@/utils/format';
@@ -28,8 +28,17 @@ export default function AllocationCard({ state, hidden }) {
 
   return (
     <section className="flex h-[380px] md:h-[320px] min-w-0 flex-col rounded-2xl border border-line bg-surface p-5 sm:p-6" aria-label="Minha carteira">
-      <h2 className="text-xl font-extrabold tracking-tight">Minha Carteira</h2>
-      <p className="text-sm text-muted">{today}</p>
+      <div className="flex items-start justify-between gap-3 border-b border-line pb-3">
+        <div className="min-w-0">
+          <h2 className="whitespace-nowrap text-lg font-extrabold tracking-tight sm:text-xl">Minha Carteira</h2>
+          <p className="text-sm text-muted">{today}</p>
+        </div>
+        <Link to="/carteira" aria-label="Visão geral da carteira" title="Visão geral da carteira" className="inline-flex min-h-11 shrink-0 items-center gap-1 rounded-lg px-2 text-right text-[11px] font-bold tracking-wide text-brand-text hover:bg-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand sm:text-xs">
+          <span className="sm:hidden">VER CARTEIRA</span>
+          <span className="hidden sm:inline">VISÃO GERAL DA CARTEIRA</span>
+          <ArrowRight className="h-4 w-4" aria-hidden="true" />
+        </Link>
+      </div>
 
       <div className="mt-auto min-h-0 flex-1 pt-2">
         {loading && !data && (

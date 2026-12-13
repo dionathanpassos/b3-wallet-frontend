@@ -2,6 +2,7 @@ import { useState } from 'react';
 import SummaryBanner from '../components/SummaryBanner';
 import AllocationCard from '../components/AllocationCard';
 import EvolutionCard from '../components/EvolutionCard';
+import RecentTransactionsCard from '../components/RecentTransactionsCard';
 import { useAsync } from '@/hooks/useAsync';
 import { dashboardService } from '../services/dashboardService';
 
@@ -26,6 +27,7 @@ export default function Dashboard() {
         <AllocationCard state={allocation} hidden={hidden} />
         <EvolutionCard hidden={hidden} />
       </div>
+      <RecentTransactionsCard />
     </div>
   );
 }
