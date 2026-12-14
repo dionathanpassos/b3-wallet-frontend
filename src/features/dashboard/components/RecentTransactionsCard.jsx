@@ -48,11 +48,15 @@ export default function RecentTransactionsCard({ hidden = false }) {
   const items = data?.content ?? [];
 
   return (
-    <section className="min-w-0 overflow-hidden rounded-2xl border border-line bg-surface" aria-labelledby="recent-transactions-title">
-      <header className="flex items-center justify-between gap-3 border-b border-line px-4 py-2 sm:px-5">
-        <h2 id="recent-transactions-title" className="text-lg font-bold tracking-tight">Últimas negociações</h2>
+    <section className="min-w-0 overflow-hidden rounded-2xl border border-line bg-surface p-5 sm:p-6" aria-labelledby="recent-transactions-title">
+      
+
+      <div className="flex items-start justify-between gap-3 border-b border-line pb-3 xl:h-10 xl:min-h-0 xl:shrink-0 xl:items-center xl:pb-0">
+        <div className="min-w-0">
+          <h2 className="whitespace-nowrap text-lg font-extrabold tracking-tight sm:text-xl">Últimas negociações</h2>
+        </div>
         <HeaderLink />
-      </header>
+      </div>
 
       {loading && !data && <LoadingRows />}
 
@@ -94,8 +98,8 @@ export default function RecentTransactionsCard({ hidden = false }) {
                 <th scope="col" className="whitespace-nowrap px-0.5 py-3 font-medium sm:px-2">Data</th>
                 <th scope="col" className="px-0.5 py-3 text-[9px] font-medium sm:px-2 sm:text-xs 2xl:text-sm">Corretora</th>
                 <th scope="col" className="px-0.5 py-3 font-medium sm:px-2">Tipo</th>
-                <th scope="col" className="hidden px-3 py-3 text-right font-medium 2xl:table-cell">Quantidade</th>
-                <th scope="col" className="hidden px-3 py-3 text-right font-medium 2xl:table-cell">Preço unitário</th>
+                <th scope="col" className="hidden px-3 py-3 text-right font-medium 2xl:table-cell">Qtd</th>
+                <th scope="col" className="hidden px-3 py-3 text-right font-medium 2xl:table-cell">Preço unit.</th>
                 <th scope="col" className="whitespace-nowrap px-0.5 py-3 text-right font-medium sm:px-3">Total</th>
               </tr>
             </thead>
@@ -106,7 +110,7 @@ export default function RecentTransactionsCard({ hidden = false }) {
                 const accountName = transaction.accountName ?? accountsById[transaction.accountId]?.name ?? `Conta #${transaction.accountId}`;
                 return (
                   <tr key={transaction.id} className="border-b border-line last:border-0">
-                    <td className="px-1 py-2.5 sm:px-3 sm:py-3">
+                    <td className="px-1 py-1 sm:px-3 sm:py-1">
                       <div className="flex min-w-0 items-center gap-1.5 sm:gap-3">
                         <AssetLogo asset={asset.logo} size="sm" />
                         <div className="min-w-0">
@@ -117,12 +121,12 @@ export default function RecentTransactionsCard({ hidden = false }) {
                         </div>
                       </div>
                     </td>
-                    <td className="whitespace-nowrap px-0.5 py-2.5 text-[10px] tabular-nums sm:px-2 sm:py-3 sm:text-sm">{formatDate(transaction.transactionDate)}</td>
-                    <td className="min-w-0 px-0.5 py-2.5 text-[10px] text-muted sm:px-2 sm:py-3 sm:text-sm"><span className="block truncate" title={accountName}>{accountName}</span></td>
-                    <td className="px-0 py-2.5 sm:px-2 sm:py-3"><TransactionTypeBadge type={transaction.type} /></td>
-                    <td className="hidden whitespace-nowrap px-3 py-3 text-right tabular-nums 2xl:table-cell">{formatNumber(transaction.quantity)}</td>
-                    <td className="hidden whitespace-nowrap px-3 py-3 text-right tabular-nums 2xl:table-cell">{hidden ? MASK : formatCurrency(transaction.unitPrice)}</td>
-                    <td className="whitespace-nowrap px-0.5 py-2.5 text-right text-[10px] font-semibold tabular-nums sm:px-3 sm:py-3 sm:text-sm">{hidden ? MASK : formatCurrency(transaction.totalAmount)}</td>
+                    <td className="whitespace-nowrap px-0.5 py-1 text-[10px] tabular-nums sm:px-2 sm:py-1 sm:text-sm">{formatDate(transaction.transactionDate)}</td>
+                    <td className="min-w-0 px-0.5 py-1 text-[10px] text-muted sm:px-2 sm:py-1 sm:text-sm"><span className="block truncate" title={accountName}>{accountName}</span></td>
+                    <td className="px-0 py-1 sm:px-2 sm:py-1"><TransactionTypeBadge type={transaction.type} /></td>
+                    <td className="hidden whitespace-nowrap px-3 py-1 text-right tabular-nums 2xl:table-cell">{formatNumber(transaction.quantity)}</td>
+                    <td className="hidden whitespace-nowrap px-3 py-1 text-right tabular-nums 2xl:table-cell">{hidden ? MASK : formatCurrency(transaction.unitPrice)}</td>
+                    <td className="whitespace-nowrap px-0.5 py-1 text-right text-[10px] font-semibold tabular-nums sm:px-1 sm:py-1 sm:text-sm">{hidden ? MASK : formatCurrency(transaction.totalAmount)}</td>
                   </tr>
                 );
               })}

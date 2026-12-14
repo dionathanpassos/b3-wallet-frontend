@@ -67,8 +67,11 @@ export default function EvolutionCard({ hidden }) {
 
   return (
     <section className="flex h-[320px] min-w-0 flex-col rounded-2xl border border-line bg-surface p-5 sm:p-6" aria-labelledby="evolution-title">
-      <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-2 border-b border-line pb-2 sm:grid-cols-[auto_minmax(0,1fr)_auto] xl:h-16 xl:min-h-0 xl:shrink-0 xl:pb-0">
-        <div className="relative col-start-1 row-start-1">
+      <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-2 border-b border-line pb-2 sm:grid-cols-[auto_minmax(0,1fr)_auto] xl:h-10 xl:min-h-0 xl:shrink-0 xl:pb-0">
+        <div className="col-span-2 row-start-2 min-w-0 sm:col-span-1 sm:col-start-1 sm:row-start-1">
+          <h2 id="evolution-title" className="text-lg font-extrabold tracking-tight">Evolução patrimonial</h2>
+        </div>
+        <div className="relative col-start-2 row-start-1">
           <button
             type="button"
             aria-label={selectedAccount ? `Filtrar por corretora: ${selectedAccount.name}` : 'Filtrar por corretora'}
@@ -94,10 +97,7 @@ export default function EvolutionCard({ hidden }) {
             </div>
           )}
         </div>
-        <div className="col-span-2 row-start-2 min-w-0 sm:col-span-1 sm:col-start-2 sm:row-start-1">
-          <h2 id="evolution-title" className="text-lg font-extrabold tracking-tight">Evolução patrimonial</h2>
-          <p className="text-xs text-muted">Valor de mercado da carteira</p>
-        </div>
+        
         <label className="sr-only" htmlFor="evolution-period">Período do gráfico</label>
         <select id="evolution-period" value={period} onChange={(event) => setPeriod(event.target.value)} className="col-start-2 row-start-1 h-10 max-w-32 justify-self-end rounded-lg border border-line bg-surface px-2 text-xs font-semibold text-ink outline-none focus:border-brand focus:ring-2 focus:ring-brand/25 sm:col-start-3 sm:max-w-36 sm:px-3 sm:text-sm">
           {PERIODS.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
