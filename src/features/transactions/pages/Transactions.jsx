@@ -12,6 +12,7 @@ import { transactionService } from '../services/transactionService';
 import { TRANSACTION_TYPES, transactionTypeLabel, txAsset } from '../utils/transactions';
 import { formatCurrency, formatDate, formatNumber } from '@/utils/format';
 import { parseApiError } from '@/utils/errors';
+import ResponsiveFilterPanel from '@/components/ui/ResponsiveFilterPanel';
 
 const PAGE_SIZES = [10, 20, 50];
 const inputCls = 'h-11 w-full rounded-lg border border-line bg-surface px-3.5 text-sm outline-none focus:border-brand focus:ring-2 focus:ring-brand/25';
@@ -79,12 +80,84 @@ export default function Transactions() {
   const items = data?.content ?? [];
   const isEmpty = !loading && !error && items.length === 0;
   const hasFilters = !!(accountId || assetId || type || startDate || endDate);
-  const rangeInvalid = startDate && endDate && startDate > endDate;
+  const filterValues = { accountId, assetId, assetTicker, type, startDate, endDate };
+  const emptyFilterValues = { accountId: '', assetId: '', assetTicker: '', type: '', startDate: '', endDate: '' };
+  const activeFilterCount = [accountId, assetId, type, startDate, endDate].filter(Boolean).length;
+  const filterSummary = [
+    accountId && `Corretora: ${accountsById[accountId]?.name ?? `#${accountId}`}`,
+    assetId && `Ativo: ${assetTicker || `#${assetId}`}`,
+    type && `Tipo: ${transactionTypeLabel(type)}`,
+    startDate && `De: ${formatDate(startDate)}`,
+    endDate && `Até: ${formatDate(endDate)}`,
+  ].filter(Boolean).join(' · ');
 
   function clearFilters() {
     const next = new URLSearchParams();
     if (size !== PAGE_SIZES[0]) next.set('size', String(size));
     setParams(next, { replace: true });
+  }
+
+  function changeDesktopFilters(patch) {
+    const urlPatch = {};
+    if ('accountId' in patch) urlPatch.conta = patch.accountId;
+    if ('assetId' in patch) urlPatch.ativo = patch.assetId;
+    if ('assetTicker' in patch) urlPatch.ativoTicker = patch.assetTicker;
+    if ('type' in patch) urlPatch.tipo = patch.type;
+    if ('startDate' in patch) urlPatch.de = patch.startDate;
+    if ('endDate' in patch) urlPatch.ate = patch.endDate;
+    update({ ...urlPatch, page: 0 });
+  }
+
+  function applyMobileFilters(filters) {
+    if (filters.startDate && filters.endDate && filters.startDate > filters.endDate) return false;
+    if (![filters.accountId, filters.assetId, filters.type, filters.startDate, filters.endDate].some(Boolean)) {
+      clearFilters();
+      return true;
+    }
+    changeDesktopFilters(filters);
+    return true;
+  }
+
+  function renderFilterFields(values, change, mode) {
+    return (
+      <div className={`grid gap-3 ${mode === 'mobile' ? '' : 'sm:grid-cols-2 xl:grid-cols-5'}`}>
+        <Filter label="Corretora">
+          <select value={values.accountId} onChange={(e) => change({ accountId: e.target.value })} className={inputCls}>
+            <option value="">Todas</option>
+            {accounts.map((a) => <option key={a.id} value={a.id}>{a.name}</option>)}
+          </select>
+        </Filter>
+
+        <div>
+          <span className="mb-1.5 block text-xs font-medium text-muted">Ativo</span>
+          {values.assetId ? (
+            <div className="flex h-11 items-center justify-between gap-2 rounded-lg border border-line bg-soft px-3.5">
+              <span className="text-sm font-bold text-brand-text">{values.assetTicker || `#${values.assetId}`}</span>
+              <button type="button" onClick={() => change({ assetId: '', assetTicker: '' })} aria-label="Remover filtro de ativo" className="rounded-md p-1 text-muted hover:text-ink">
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+          ) : (
+            <AssetSearch
+              label="Filtrar por ativo"
+              placeholder="Ticker do ativo"
+              clearOnSelect
+              onSelect={(a) => change({ assetId: a.id, assetTicker: a.ticker })}
+            />
+          )}
+        </div>
+
+        <Filter label="Tipo">
+          <select value={values.type} onChange={(e) => change({ type: e.target.value })} className={inputCls}>
+            <option value="">Todos</option>
+            {TRANSACTION_TYPES.map((t) => <option key={t.value} value={t.value}>{t.label}</option>)}
+          </select>
+        </Filter>
+
+        <Filter label="De"><input type="date" value={values.startDate} onChange={(e) => change({ startDate: e.target.value })} className={inputCls} /></Filter>
+        <Filter label="Até"><input type="date" value={values.endDate} onChange={(e) => change({ endDate: e.target.value })} className={inputCls} /></Filter>
+      </div>
+    );
   }
 
   function onSaved(message) {
@@ -113,59 +186,23 @@ export default function Transactions() {
   const deleteInfo = toDelete ? txAsset(toDelete) : null;
 
   return (
-    <div className="space-y-4">
-      <div className="flex justify-end">
-        <Button onClick={() => setFormOpen(true)} className="h-11"><Plus className="h-4 w-4" />Nova transação</Button>
-      </div>
-
-      <section className="rounded-2xl border border-line bg-surface p-4 sm:p-5" aria-label="Filtros">
-        <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-5">
-          <Filter label="Corretora">
-            <select value={accountId} onChange={(e) => update({ conta: e.target.value, page: 0 })} className={inputCls}>
-              <option value="">Todas</option>
-              {accounts.map((a) => <option key={a.id} value={a.id}>{a.name}</option>)}
-            </select>
-          </Filter>
-
-          <div>
-            <span className="mb-1.5 block text-xs font-medium text-muted">Ativo</span>
-            {assetId ? (
-              <div className="flex h-11 items-center justify-between gap-2 rounded-lg border border-line bg-soft px-3.5">
-                <span className="text-sm font-bold text-brand-text">{assetTicker || `#${assetId}`}</span>
-                <button onClick={() => update({ ativo: '', ativoTicker: '', page: 0 })} aria-label="Remover filtro de ativo" className="rounded-md p-1 text-muted hover:text-ink">
-                  <X className="h-4 w-4" />
-                </button>
-              </div>
-            ) : (
-              <AssetSearch
-                label="Filtrar por ativo"
-                placeholder="Ticker do ativo"
-                clearOnSelect
-                onSelect={(a) => update({ ativo: a.id, ativoTicker: a.ticker, page: 0 })}
-              />
-            )}
-          </div>
-
-          <Filter label="Tipo">
-            <select value={type} onChange={(e) => update({ tipo: e.target.value, page: 0 })} className={inputCls}>
-              <option value="">Todos</option>
-              {TRANSACTION_TYPES.map((t) => <option key={t.value} value={t.value}>{t.label}</option>)}
-            </select>
-          </Filter>
-
-          <Filter label="De">
-            <input type="date" value={startDate} onChange={(e) => update({ de: e.target.value, page: 0 })} className={inputCls} />
-          </Filter>
-          <Filter label="Até">
-            <input type="date" value={endDate} onChange={(e) => update({ ate: e.target.value, page: 0 })} className={inputCls} />
-          </Filter>
+    <div className="min-w-0 space-y-4">
+      <div className="flex flex-col-reverse gap-4 lg:flex-col">
+        <div className="flex justify-end">
+          <Button onClick={() => setFormOpen(true)} className="h-11"><Plus className="h-4 w-4" />Nova transação</Button>
         </div>
-
-        {rangeInvalid && <p role="alert" className="mt-3 text-xs text-danger">A data inicial deve ser anterior ou igual à data final.</p>}
-        {hasFilters && (
-          <button onClick={clearFilters} className="mt-3 text-sm font-semibold text-brand-text hover:underline">Limpar filtros</button>
-        )}
-      </section>
+        <ResponsiveFilterPanel
+          values={filterValues}
+          activeCount={activeFilterCount}
+          summary={filterSummary}
+          renderFields={renderFilterFields}
+          onDesktopChange={changeDesktopFilters}
+          onApply={applyMobileFilters}
+          onClearApplied={clearFilters}
+          emptyValues={emptyFilterValues}
+          validate={(filters) => !!(filters.startDate && filters.endDate && filters.startDate > filters.endDate)}
+        />
+      </div>
 
       {error && (
         <Alert>
