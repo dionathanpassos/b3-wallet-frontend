@@ -14,6 +14,7 @@ const Accounts = lazy(() => import('@/features/accounts/pages/Accounts'));
 const Assets = lazy(() => import('@/features/assets/pages/Assets'));
 const AssetDetail = lazy(() => import('@/features/assets/pages/AssetDetail'));
 const Transactions = lazy(() => import('@/features/transactions/pages/Transactions'));
+const Dividends = lazy(() => import('@/features/dividends/pages/Dividends'));
 
 export default function AppRoutes() {
   return (
@@ -34,6 +35,7 @@ export default function AppRoutes() {
             <Route path="/ativos" element={<Assets />} />
             <Route path="/ativos/:ticker" element={<AssetDetail />} />
             <Route path="/transacoes" element={<Transactions />} />
+            <Route path="/proventos" element={<Dividends />} />
           </Route>
         </Route>
 
