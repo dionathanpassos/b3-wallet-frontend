@@ -1,4 +1,4 @@
-import { Suspense, useState } from 'react';
+import { Suspense, useEffect, useState } from 'react';
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import {
   ArrowLeftRight, BarChart3, Briefcase, Coins, FileText, Home, Landmark, LogOut, Menu, Settings, X,
@@ -36,6 +36,14 @@ export default function Layout() {
   const { pathname } = useLocation();
   const navigate = useNavigate();
   const [open, setOpen] = useState(false);
+  const isWideTableRoute = pathname.startsWith('/transacoes') || pathname.startsWith('/proventos');
+
+  useEffect(() => {
+    if (!isWideTableRoute) return undefined;
+    const previousOverflowX = document.documentElement.style.overflowX;
+    document.documentElement.style.overflowX = 'hidden';
+    return () => { document.documentElement.style.overflowX = previousOverflowX; };
+  }, [isWideTableRoute]);
 
   const goToAsset = (asset) => navigate(`/ativos/${encodeURIComponent(asset.ticker)}`);
 
@@ -111,7 +119,7 @@ export default function Layout() {
           <AssetSearch onSelect={goToAsset} clearOnSelect className="max-w-md" />
         </div>
 
-        <main className="px-4 pb-10 pt-4 sm:px-8">
+        <main className={`min-w-0 px-4 pb-10 pt-4 sm:px-8 ${isWideTableRoute ? 'overflow-x-hidden' : ''}`}>
           <Suspense fallback={<div className="h-48 animate-pulse rounded-2xl bg-soft" aria-hidden="true" />}>
             <Outlet />
           </Suspense>
