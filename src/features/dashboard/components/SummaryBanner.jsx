@@ -63,15 +63,15 @@ export default function SummaryBanner({ state, hidden, onToggleHidden }) {
               </div>
             </div>
 
-            <div className="flex items-center justify-between gap-5 border-t border-line pt-4 lg:justify-end lg:border-l lg:border-t-0 lg:pl-7 lg:pt-0">
-              <div>
+            <div className="flex flex-col gap-3 border-t border-line pt-4 sm:flex-row sm:items-center sm:justify-between lg:justify-end lg:border-l lg:border-t-0 lg:pl-7 lg:pt-0">
+              <div className="min-w-0">
                 <p className="text-sm text-muted">Valor até {formatDate(new Date().toISOString())}</p>
                 <p className="text-3xl font-extrabold tracking-tight">{hidden ? MASK : formatCurrency(data.totalPatrimony)}</p>
               </div>
               <button
                 onClick={onToggleHidden}
                 aria-pressed={hidden}
-                className="inline-flex h-10 shrink-0 items-center gap-2 rounded-lg border border-line px-3.5 text-sm font-semibold text-muted transition-colors hover:bg-soft hover:text-ink"
+                className="inline-flex h-10 shrink-0 self-end items-center gap-2 rounded-lg border border-line px-3.5 text-sm font-semibold text-muted transition-colors hover:bg-soft hover:text-ink sm:self-auto"
               >
                 {hidden ? <Eye className="h-4 w-4" /> : <EyeOff className="h-4 w-4" />}
                 {hidden ? 'Mostrar valores' : 'Ocultar valores'}

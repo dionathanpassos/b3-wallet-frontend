@@ -1,4 +1,7 @@
 import { api } from '@/services/api';
+import { isAccountActive } from './accountStatus';
+
+export { isAccountActive };
 
 export const accountService = {
   // Retorna Page do Spring: { content, totalPages, totalElements, number, size }
@@ -14,6 +17,3 @@ export const accountService = {
   activate: async (id) => (await api.patch(`/accounts/${id}/activate`)).data,
   deactivate: async (id) => (await api.patch(`/accounts/${id}/deactivate`)).data,
 };
-
-// O campo de status do DTO ainda não foi confirmado; aceitamos variações comuns.
-export const isAccountActive = (a) => a.active ?? a.isActive ?? true;

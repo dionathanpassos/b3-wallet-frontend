@@ -67,8 +67,11 @@ export default function EvolutionCard({ hidden }) {
 
   return (
     <section className="flex h-[320px] min-w-0 flex-col rounded-2xl border border-line bg-surface p-5 sm:p-6" aria-labelledby="evolution-title">
-      <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-2 sm:grid-cols-[auto_minmax(0,1fr)_auto]">
-        <div className="relative col-start-1 row-start-1">
+      <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-2 border-b border-line pb-2 sm:grid-cols-[auto_minmax(0,1fr)_auto] xl:h-10 xl:min-h-0 xl:shrink-0 xl:pb-0">
+        <div className="col-span-2 row-start-2 min-w-0 sm:col-span-1 sm:col-start-1 sm:row-start-1">
+          <h2 id="evolution-title" className="text-lg font-extrabold tracking-tight">Evolução patrimonial</h2>
+        </div>
+        <div className="relative col-start-2 row-start-1">
           <button
             type="button"
             aria-label={selectedAccount ? `Filtrar por corretora: ${selectedAccount.name}` : 'Filtrar por corretora'}
@@ -94,17 +97,14 @@ export default function EvolutionCard({ hidden }) {
             </div>
           )}
         </div>
-        <div className="col-span-2 row-start-2 min-w-0 sm:col-span-1 sm:col-start-2 sm:row-start-1">
-          <h2 id="evolution-title" className="text-lg font-extrabold tracking-tight">Evolução patrimonial</h2>
-          <p className="text-xs text-muted">Valor de mercado da carteira</p>
-        </div>
+        
         <label className="sr-only" htmlFor="evolution-period">Período do gráfico</label>
         <select id="evolution-period" value={period} onChange={(event) => setPeriod(event.target.value)} className="col-start-2 row-start-1 h-10 max-w-32 justify-self-end rounded-lg border border-line bg-surface px-2 text-xs font-semibold text-ink outline-none focus:border-brand focus:ring-2 focus:ring-brand/25 sm:col-start-3 sm:max-w-36 sm:px-3 sm:text-sm">
           {PERIODS.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
         </select>
       </div>
 
-      <div className="mt-auto flex min-h-0 flex-1 flex-col border-t border-line pt-2">
+      <div className="mt-auto flex min-h-0 flex-1 flex-col pt-2">
         {state.loading && <div className="flex min-h-0 flex-1 flex-col justify-end gap-3 py-3" aria-busy="true" role="status" aria-label="Carregando evolução patrimonial"><div className="h-24 animate-pulse rounded-t-xl bg-soft" /><div className="h-3 w-1/3 animate-pulse rounded bg-soft" /></div>}
         {state.error && <div className="flex min-h-0 flex-1 items-center"><Alert>{state.error} <button onClick={state.reload} className="font-semibold underline">Tentar novamente</button></Alert></div>}
         {state.data && points.length === 0 && !state.loading && !state.error && <div className="flex min-h-0 flex-1 flex-col items-center justify-center text-center"><span className="mb-2 flex h-10 w-10 items-center justify-center rounded-xl bg-soft text-brand-text"><LineChart className="h-5 w-5" aria-hidden="true" /></span><p className="font-bold">Ainda não há dados para este período</p><p className="mt-1 max-w-xs text-sm text-muted">Quando houver registros de evolução da carteira, eles aparecerão neste gráfico.</p></div>}
