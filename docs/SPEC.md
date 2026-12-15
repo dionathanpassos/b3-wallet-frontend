@@ -63,6 +63,7 @@ src/
                    · services/assetService · utils/assets · index.js
     transactions/  components/TransactionFormModal, TransactionTypeBadge · pages/Transactions
                    · services/transactionService · utils/transactions
+    dividends/     components/DividendFormModal · pages/Dividends · services/dividendService
 ```
 
 ### 3.1 Regras de arquitetura
@@ -86,8 +87,9 @@ src/
 | `/corretoras` | Corretoras | autenticado |
 | `/ativos`, `/ativos/:ticker` | Lista e detalhe de ativo | autenticado |
 | `/transacoes` | Transações | autenticado |
+| `/proventos` | Proventos | autenticado |
 
-Menu lateral (`components/layout/Layout.jsx`): itens ativos em `links`; itens ainda não implementados em `soon` (aparecem desabilitados com selo "Em breve": **Extratos, Proventos**, e **Configurações**). O título/subtítulo do cabeçalho vem do objeto `meta` por rota em `Layout.jsx`. As rotas ficam em `routes/AppRoutes.jsx`.
+Menu lateral (`components/layout/Layout.jsx`): itens ativos em `links`; itens ainda não implementados em `soon` (aparecem desabilitados com selo "Em breve": **Extratos** e **Configurações**). Proventos tem rota protegida em `/proventos`. O título/subtítulo do cabeçalho vem do objeto `meta` por rota em `Layout.jsx`. As rotas ficam em `routes/AppRoutes.jsx`.
 
 A landing pública apresenta recursos implementados, passos de uso, prévias conceituais do painel/formulários/tabelas, glossário, roadmap e FAQ; não consulta nem simula dados da API. As prévias usam ativos e valores fictícios do material de referência, identificados visivelmente como exemplos ilustrativos. A página usa os tokens de tema, navegação responsiva e respeita `prefers-reduced-motion`. O login e o item Início levam ao Dashboard autenticado em `/inicio`.
 
@@ -174,6 +176,14 @@ DTO assumido: `id`, `name`, `description`, `active` (booleano; `isAccountActive(
 - `GET /dashboard/summary` → `{ "totalPatrimony": 264.0, "totalInvested": 300.0, "totalProfit": -36.0, "profitability": -13.64 }` (`profitability` já é porcentagem).
 - `GET /dashboard/allocation` → `{ "totalPatrimony": 264.0, "items": [ { "category": "FIIs", "amount": 264.0 } ] }`. Percentuais são calculados no front.
 
+### 7.6 Proventos (`/dividends`)
+
+- A listagem usa `GET /dividends?page=&size=` e espera um Page do Spring (`content`, `totalElements`, `totalPages`, `number`, `size`) com páginas 0-based. O serviço envia somente `page` e `size`; filtros não foram incluídos porque o contrato não os definiu.
+- `POST /dividends` e `PUT /dividends/{id}` recebem `{ "accountId", "assetId", "type", "quantity", "unitAmount", "totalAmount", "paymentDate" }`. A data é enviada como `yyyy-MM-dd`; valores são decimais.
+- `DELETE /dividends/{id}` exclui o registro.
+- Tipos disponíveis: `JCP` e `DIVIDEND` para ações; `YIELD` para FIIs. A interface limita as opções pelo tipo do ativo quando esse dado vem no resultado do `AssetSearch`.
+- A resposta usa os campos do corpo e, quando disponíveis, `accountName`, `ticker`, `assetName`, `assetType` e `logoUrl`. Sem os campos de identificação, a tela apresenta fallback por ID. O contrato da API de proventos deve ser confirmado com o backend integrado.
+
 ## 8. Padrões de UI e código (obrigatórios)
 
 ### 8.1 Visual
@@ -225,11 +235,12 @@ Replicar `features/assets/pages/Assets.jsx`, `features/transactions/pages/Transa
 - Corretoras: listar, buscar, ordenar, criar, editar, ativar/desativar.
 - Ativos: listagem com filtros, detalhe por ticker, busca global com autocomplete.
 - Transações: listagem com filtros e paginação, criação, exclusão.
+- Proventos: listagem paginada, cadastro, edição e exclusão.
 - Minha carteira: posições com filtros, ordenação e os valores de mercado, resultado e rentabilidade retornados pela API.
 - Tema claro/escuro, layout responsivo, identidade verde.
 
 ### Pendente (frontend)
-- **Extratos**, **Proventos** (histórico e calendário) e **Configurações** (itens "Em breve" no menu).
+- **Extratos** e **Configurações** (itens "Em breve" no menu). Calendário de proventos segue pendente.
 - Blocos do dashboard do mockup original: Últimas Negociações, Proventos Recebidos (barras por mês), **Evolução Patrimonial** (linha, filtros 7D/1M/12M/Anos), Últimas Movimentações, Notificações, Insights, Mercado (Ibovespa, maiores altas/baixas) e chips de filtro por corretora ("Todas as contas / XP / ...").
 - Detalhe do ativo com cotação, histórico e proventos (hoje mostra só cadastro).
 - Tela de detalhe/visão geral da carteira ("Visão geral da carteira").

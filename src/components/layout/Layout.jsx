@@ -13,10 +13,10 @@ const links = [
   { to: '/corretoras', label: 'Corretoras', icon: Landmark },
   { to: '/ativos', label: 'Ativos', icon: BarChart3 },
   { to: '/transacoes', label: 'Transações', icon: ArrowLeftRight },
+  { to: '/proventos', label: 'Proventos', icon: Coins },
 ];
 const soon = [
   { label: 'Extratos', icon: FileText },
-  { label: 'Proventos', icon: Coins },
 ];
 
 const itemBase = 'flex h-11 items-center gap-3 rounded-lg px-3.5 text-sm font-medium transition-colors';
@@ -44,6 +44,7 @@ export default function Layout() {
   if (pathname.startsWith('/ativos')) meta = { title: 'Ativos', subtitle: 'Pesquise e consulte os ativos disponíveis.' };
   if (pathname.startsWith('/carteira')) meta = { title: 'Minha carteira', subtitle: 'Suas posições atuais por ativo e corretora.' };
   if (pathname.startsWith('/transacoes')) meta = { title: 'Transações', subtitle: 'Registre compras e vendas e acompanhe o histórico.' };
+  if (pathname.startsWith('/proventos')) meta = { title: 'Proventos', subtitle: 'Registre e acompanhe os valores recebidos dos seus investimentos.' };
 
   return (
     <div className="min-h-screen">
