@@ -1,8 +1,20 @@
 import { api } from '@/services/api';
 
 export const dividendService = {
-  list: async ({ page = 0, size = 10 } = {}, signal) => {
-    const { data } = await api.get('/dividends', { params: { page, size }, signal });
+  list: async ({ accountId, assetId, type, startDate, endDate, page = 0, size = 10, sort = 'paymentDate,DESC' } = {}, signal) => {
+    const { data } = await api.get('/dividends', {
+      params: {
+        accountId: accountId || undefined,
+        assetId: assetId || undefined,
+        type: type || undefined,
+        startDate: startDate || undefined,
+        endDate: endDate || undefined,
+        page,
+        size,
+        sort,
+      },
+      signal,
+    });
     return data;
   },
   create: async (payload) => (await api.post('/dividends', payload)).data,

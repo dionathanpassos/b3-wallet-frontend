@@ -178,11 +178,12 @@ DTO assumido: `id`, `name`, `description`, `active` (booleano; `isAccountActive(
 
 ### 7.6 Proventos (`/dividends`)
 
-- A listagem usa `GET /dividends?page=&size=` e espera um Page do Spring (`content`, `totalElements`, `totalPages`, `number`, `size`) com páginas 0-based. O serviço envia somente `page` e `size`; filtros não foram incluídos porque o contrato não os definiu.
+- A listagem usa `GET /dividends?accountId=&assetId=&type=&startDate=&endDate=&page=&size=&sort=` e espera um Page do Spring (`content`, `totalElements`, `totalPages`, `number`, `size`) com páginas 0-based. A ordenação padrão é `paymentDate,DESC`.
+- Filtros disponíveis: corretora (`accountId`), ativo (`assetId`), tipo (`JCP`, `DIVIDEND`, `YIELD`) e período (`startDate`, `endDate`, em `yyyy-MM-dd`). A interface persiste os filtros na URL (`conta`, `ativo`, `ativoTicker`, `tipo`, `de`, `ate`) e volta à página 0 quando algum filtro muda.
 - `POST /dividends` e `PUT /dividends/{id}` recebem `{ "accountId", "assetId", "type", "quantity", "unitAmount", "totalAmount", "paymentDate" }`. A data é enviada como `yyyy-MM-dd`; valores são decimais.
 - `DELETE /dividends/{id}` exclui o registro.
 - Tipos disponíveis: `JCP` e `DIVIDEND` para ações; `YIELD` para FIIs. A interface limita as opções pelo tipo do ativo quando esse dado vem no resultado do `AssetSearch`.
-- A resposta usa os campos do corpo e, quando disponíveis, `accountName`, `ticker`, `assetName`, `assetType` e `logoUrl`. Sem os campos de identificação, a tela apresenta fallback por ID. O contrato da API de proventos deve ser confirmado com o backend integrado.
+- A resposta usa os campos do corpo e, quando disponíveis, `accountName`, `ticker`, `assetName`, `assetType` e `logoUrl`. Sem os campos de identificação, a tela apresenta fallback por ID. O contrato foi informado pelo usuário; validar a integração CRUD com backend autenticado.
 
 ## 8. Padrões de UI e código (obrigatórios)
 

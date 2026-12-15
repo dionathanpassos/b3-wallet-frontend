@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { Coins, Pencil, Plus, Trash2 } from 'lucide-react';
+import { Coins, Pencil, Plus, Trash2, X } from 'lucide-react';
 import { Alert, Button, Modal, Pagination } from '@/components/ui';
-import { AssetLogo } from '@/features/assets';
+import { AssetLogo, AssetSearch } from '@/features/assets';
 import { accountService } from '@/features/accounts';
 import { useToast } from '@/context/ToastContext';
 import { useAsync } from '@/hooks/useAsync';
@@ -13,6 +13,11 @@ import { dividendService } from '../services/dividendService';
 
 const PAGE_SIZES = [10, 20, 50];
 const dividendTypeLabels = { JCP: 'JCP', DIVIDEND: 'Dividendo', YIELD: 'Rendimento' };
+const inputCls = 'h-11 w-full rounded-lg border border-line bg-surface px-3.5 text-sm outline-none focus:border-brand focus:ring-2 focus:ring-brand/25';
+
+function Filter({ label, children }) {
+  return <label className="block"><span className="mb-1.5 block text-xs font-medium text-muted">{label}</span>{children}</label>;
+}
 
 function DividendTypeBadge({ type }) {
   return <span className="inline-flex whitespace-nowrap rounded-md bg-emerald-100 px-2.5 py-1 text-xs font-semibold text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300">{dividendTypeLabels[type] ?? type ?? '—'}</span>;
@@ -34,6 +39,14 @@ export default function Dividends() {
   const page = Math.max(0, Number(params.get('page')) || 0);
   const sizeValue = Number(params.get('size'));
   const size = PAGE_SIZES.includes(sizeValue) ? sizeValue : PAGE_SIZES[0];
+  const accountId = params.get('conta') || '';
+  const assetId = params.get('ativo') || '';
+  const assetTicker = params.get('ativoTicker') || '';
+  const type = params.get('tipo') || '';
+  const startDate = params.get('de') || '';
+  const endDate = params.get('ate') || '';
+  const rangeInvalid = !!(startDate && endDate && startDate > endDate);
+  const hasFilters = !!(accountId || assetId || type || startDate || endDate);
   const accountsState = useAsync(accountService.listAll);
   const accounts = accountsState.data ?? [];
   const accountsById = useMemo(() => Object.fromEntries(accounts.map((account) => [account.id, account])), [accounts]);
@@ -55,11 +68,21 @@ export default function Dividends() {
     setParams(next, { replace: true });
   }
 
+  function clearFilters() {
+    const next = new URLSearchParams();
+    if (size !== PAGE_SIZES[0]) next.set('size', String(size));
+    setParams(next, { replace: true });
+  }
+
   useEffect(() => {
     const controller = new AbortController();
     setLoading(true);
     setError('');
-    dividendService.list({ page, size }, controller.signal)
+    if (rangeInvalid) {
+      setLoading(false);
+      return () => controller.abort();
+    }
+    dividendService.list({ accountId, assetId, type, startDate, endDate, page, size }, controller.signal)
       .then(setData)
       .catch((requestError) => {
         if (requestError.code === 'ERR_CANCELED') return;
@@ -67,10 +90,10 @@ export default function Dividends() {
       })
       .finally(() => { if (!controller.signal.aborted) setLoading(false); });
     return () => controller.abort();
-  }, [page, size, reloadKey]);
+  }, [accountId, assetId, type, startDate, endDate, page, size, reloadKey, rangeInvalid]);
 
   const items = data?.content ?? [];
-  const empty = !loading && !error && items.length === 0;
+  const empty = !loading && !error && !rangeInvalid && items.length === 0;
 
   function openCreate() {
     setEditing(null);
@@ -112,15 +135,49 @@ export default function Dividends() {
         <Button onClick={openCreate} className="h-11"><Plus className="h-4 w-4" />Novo provento</Button>
       </div>
 
+      <section className="rounded-2xl border border-line bg-surface p-4 sm:p-5" aria-label="Filtros de proventos">
+        <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-5">
+          <Filter label="Corretora">
+            <select value={accountId} onChange={(event) => update({ conta: event.target.value, page: 0 })} className={inputCls}>
+              <option value="">Todas</option>
+              {accounts.map((account) => <option key={account.id} value={account.id}>{account.name}</option>)}
+            </select>
+          </Filter>
+
+          <div>
+            <span className="mb-1.5 block text-xs font-medium text-muted">Ativo</span>
+            {assetId ? (
+              <div className="flex h-11 items-center justify-between gap-2 rounded-lg border border-line bg-soft px-3.5">
+                <span className="truncate text-sm font-bold text-brand-text">{assetTicker || `Ativo #${assetId}`}</span>
+                <button type="button" onClick={() => update({ ativo: '', ativoTicker: '', page: 0 })} aria-label="Remover filtro de ativo" className="rounded-md p-1 text-muted hover:text-ink"><X className="h-4 w-4" /></button>
+              </div>
+            ) : (
+              <AssetSearch label="Filtrar por ativo" placeholder="Ticker do ativo" clearOnSelect onSelect={(asset) => update({ ativo: asset.id, ativoTicker: asset.ticker, page: 0 })} />
+            )}
+          </div>
+
+          <Filter label="Tipo">
+            <select value={type} onChange={(event) => update({ tipo: event.target.value, page: 0 })} className={inputCls}>
+              <option value="">Todos</option>
+              {Object.entries(dividendTypeLabels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+            </select>
+          </Filter>
+          <Filter label="De"><input type="date" value={startDate} onChange={(event) => update({ de: event.target.value, page: 0 })} className={inputCls} /></Filter>
+          <Filter label="Até"><input type="date" value={endDate} onChange={(event) => update({ ate: event.target.value, page: 0 })} className={inputCls} /></Filter>
+        </div>
+        {rangeInvalid && <p role="alert" className="mt-3 text-xs text-danger">A data inicial deve ser anterior ou igual à data final.</p>}
+        {hasFilters && <button type="button" onClick={clearFilters} className="mt-3 text-sm font-semibold text-brand-text hover:underline">Limpar filtros</button>}
+      </section>
+
       {error && <Alert>{error} <button onClick={() => setReloadKey((key) => key + 1)} className="font-semibold underline">Tentar novamente</button></Alert>}
 
       <section className="overflow-hidden rounded-2xl border border-line bg-surface" aria-label="Lista de proventos">
         {empty ? (
           <div className="flex flex-col items-center px-6 py-16 text-center">
             <span className="mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-soft text-brand-text"><Coins className="h-7 w-7" /></span>
-            <h2 className="text-lg font-bold">Você ainda não registrou proventos</h2>
-            <p className="mt-1 max-w-sm text-sm text-muted">Registre os valores recebidos para acompanhar os proventos da sua carteira.</p>
-            <Button onClick={openCreate} className="mt-5"><Plus className="h-4 w-4" />Novo provento</Button>
+            <h2 className="text-lg font-bold">{hasFilters ? 'Nenhum provento encontrado' : 'Você ainda não registrou proventos'}</h2>
+            <p className="mt-1 max-w-sm text-sm text-muted">{hasFilters ? 'Ajuste ou limpe os filtros para ver mais resultados.' : 'Registre os valores recebidos para acompanhar os proventos da sua carteira.'}</p>
+            {hasFilters ? <Button variant="secondary" onClick={clearFilters} className="mt-5">Limpar filtros</Button> : <Button onClick={openCreate} className="mt-5"><Plus className="h-4 w-4" />Novo provento</Button>}
           </div>
         ) : (
           <div className="overflow-x-auto">
