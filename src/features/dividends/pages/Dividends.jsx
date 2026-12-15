@@ -10,6 +10,7 @@ import { formatCurrency, formatDate, formatNumber } from '@/utils/format';
 import { parseApiError } from '@/utils/errors';
 import DividendFormModal from '../components/DividendFormModal';
 import { dividendService } from '../services/dividendService';
+import ResponsiveFilterPanel from '@/components/ui/ResponsiveFilterPanel';
 
 const PAGE_SIZES = [10, 20, 50];
 const dividendTypeLabels = { JCP: 'JCP', DIVIDEND: 'Dividendo', YIELD: 'Rendimento' };
@@ -50,6 +51,16 @@ export default function Dividends() {
   const accountsState = useAsync(accountService.listAll);
   const accounts = accountsState.data ?? [];
   const accountsById = useMemo(() => Object.fromEntries(accounts.map((account) => [account.id, account])), [accounts]);
+  const filterValues = { accountId, assetId, assetTicker, type, startDate, endDate };
+  const emptyFilterValues = { accountId: '', assetId: '', assetTicker: '', type: '', startDate: '', endDate: '' };
+  const activeFilterCount = [accountId, assetId, type, startDate, endDate].filter(Boolean).length;
+  const filterSummary = [
+    accountId && `Corretora: ${accountsById[accountId]?.name ?? `#${accountId}`}`,
+    assetId && `Ativo: ${assetTicker || `#${assetId}`}`,
+    type && `Tipo: ${dividendTypeLabels[type] ?? type}`,
+    startDate && `De: ${formatDate(startDate)}`,
+    endDate && `Até: ${formatDate(endDate)}`,
+  ].filter(Boolean).join(' · ');
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -72,6 +83,61 @@ export default function Dividends() {
     const next = new URLSearchParams();
     if (size !== PAGE_SIZES[0]) next.set('size', String(size));
     setParams(next, { replace: true });
+  }
+
+  function changeDesktopFilters(patch) {
+    const urlPatch = {};
+    if ('accountId' in patch) urlPatch.conta = patch.accountId;
+    if ('assetId' in patch) urlPatch.ativo = patch.assetId;
+    if ('assetTicker' in patch) urlPatch.ativoTicker = patch.assetTicker;
+    if ('type' in patch) urlPatch.tipo = patch.type;
+    if ('startDate' in patch) urlPatch.de = patch.startDate;
+    if ('endDate' in patch) urlPatch.ate = patch.endDate;
+    update({ ...urlPatch, page: 0 });
+  }
+
+  function applyMobileFilters(filters) {
+    if (filters.startDate && filters.endDate && filters.startDate > filters.endDate) return false;
+    if (![filters.accountId, filters.assetId, filters.type, filters.startDate, filters.endDate].some(Boolean)) {
+      clearFilters();
+      return true;
+    }
+    changeDesktopFilters(filters);
+    return true;
+  }
+
+  function renderFilterFields(values, change, mode) {
+    return (
+      <div className={`grid gap-3 ${mode === 'mobile' ? '' : 'sm:grid-cols-2 xl:grid-cols-5'}`}>
+        <Filter label="Corretora">
+          <select value={values.accountId} onChange={(event) => change({ accountId: event.target.value })} className={inputCls}>
+            <option value="">Todas</option>
+            {accounts.map((account) => <option key={account.id} value={account.id}>{account.name}</option>)}
+          </select>
+        </Filter>
+
+        <div>
+          <span className="mb-1.5 block text-xs font-medium text-muted">Ativo</span>
+          {values.assetId ? (
+            <div className="flex h-11 items-center justify-between gap-2 rounded-lg border border-line bg-soft px-3.5">
+              <span className="truncate text-sm font-bold text-brand-text">{values.assetTicker || `Ativo #${values.assetId}`}</span>
+              <button type="button" onClick={() => change({ assetId: '', assetTicker: '' })} aria-label="Remover filtro de ativo" className="rounded-md p-1 text-muted hover:text-ink"><X className="h-4 w-4" /></button>
+            </div>
+          ) : (
+            <AssetSearch label="Filtrar por ativo" placeholder="Ticker do ativo" clearOnSelect onSelect={(asset) => change({ assetId: asset.id, assetTicker: asset.ticker })} />
+          )}
+        </div>
+
+        <Filter label="Tipo">
+          <select value={values.type} onChange={(event) => change({ type: event.target.value })} className={inputCls}>
+            <option value="">Todos</option>
+            {Object.entries(dividendTypeLabels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+          </select>
+        </Filter>
+        <Filter label="De"><input type="date" value={values.startDate} onChange={(event) => change({ startDate: event.target.value })} className={inputCls} /></Filter>
+        <Filter label="Até"><input type="date" value={values.endDate} onChange={(event) => change({ endDate: event.target.value })} className={inputCls} /></Filter>
+      </div>
+    );
   }
 
   useEffect(() => {
@@ -130,44 +196,23 @@ export default function Dividends() {
   }
 
   return (
-    <div className="space-y-4">
-      <div className="flex justify-end">
-        <Button onClick={openCreate} className="h-11"><Plus className="h-4 w-4" />Novo provento</Button>
-      </div>
-
-      <section className="rounded-2xl border border-line bg-surface p-4 sm:p-5" aria-label="Filtros de proventos">
-        <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-5">
-          <Filter label="Corretora">
-            <select value={accountId} onChange={(event) => update({ conta: event.target.value, page: 0 })} className={inputCls}>
-              <option value="">Todas</option>
-              {accounts.map((account) => <option key={account.id} value={account.id}>{account.name}</option>)}
-            </select>
-          </Filter>
-
-          <div>
-            <span className="mb-1.5 block text-xs font-medium text-muted">Ativo</span>
-            {assetId ? (
-              <div className="flex h-11 items-center justify-between gap-2 rounded-lg border border-line bg-soft px-3.5">
-                <span className="truncate text-sm font-bold text-brand-text">{assetTicker || `Ativo #${assetId}`}</span>
-                <button type="button" onClick={() => update({ ativo: '', ativoTicker: '', page: 0 })} aria-label="Remover filtro de ativo" className="rounded-md p-1 text-muted hover:text-ink"><X className="h-4 w-4" /></button>
-              </div>
-            ) : (
-              <AssetSearch label="Filtrar por ativo" placeholder="Ticker do ativo" clearOnSelect onSelect={(asset) => update({ ativo: asset.id, ativoTicker: asset.ticker, page: 0 })} />
-            )}
-          </div>
-
-          <Filter label="Tipo">
-            <select value={type} onChange={(event) => update({ tipo: event.target.value, page: 0 })} className={inputCls}>
-              <option value="">Todos</option>
-              {Object.entries(dividendTypeLabels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
-            </select>
-          </Filter>
-          <Filter label="De"><input type="date" value={startDate} onChange={(event) => update({ de: event.target.value, page: 0 })} className={inputCls} /></Filter>
-          <Filter label="Até"><input type="date" value={endDate} onChange={(event) => update({ ate: event.target.value, page: 0 })} className={inputCls} /></Filter>
+    <div className="min-w-0 space-y-4">
+      <div className="flex flex-col-reverse gap-4 lg:flex-col">
+        <div className="flex justify-end">
+          <Button onClick={openCreate} className="h-11"><Plus className="h-4 w-4" />Novo provento</Button>
         </div>
-        {rangeInvalid && <p role="alert" className="mt-3 text-xs text-danger">A data inicial deve ser anterior ou igual à data final.</p>}
-        {hasFilters && <button type="button" onClick={clearFilters} className="mt-3 text-sm font-semibold text-brand-text hover:underline">Limpar filtros</button>}
-      </section>
+        <ResponsiveFilterPanel
+          values={filterValues}
+          activeCount={activeFilterCount}
+          summary={filterSummary}
+          renderFields={renderFilterFields}
+          onDesktopChange={changeDesktopFilters}
+          onApply={applyMobileFilters}
+          onClearApplied={clearFilters}
+          emptyValues={emptyFilterValues}
+          validate={(filters) => !!(filters.startDate && filters.endDate && filters.startDate > filters.endDate)}
+        />
+      </div>
 
       {error && <Alert>{error} <button onClick={() => setReloadKey((key) => key + 1)} className="font-semibold underline">Tentar novamente</button></Alert>}
 
