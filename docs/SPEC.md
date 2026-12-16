@@ -184,7 +184,6 @@ DTO assumido: `id`, `name`, `description`, `active` (booleano; `isAccountActive(
 - `DELETE /dividends/{id}` exclui o registro.
 - Tipos disponíveis: `JCP` e `DIVIDEND` para ações; `YIELD` para FIIs. A interface limita as opções pelo tipo do ativo quando esse dado vem no resultado do `AssetSearch`.
 - A resposta usa os campos do corpo e, quando disponíveis, `accountName`, `ticker`, `assetName`, `assetType` e `logoUrl`. Sem os campos de identificação, a tela apresenta fallback por ID. O contrato foi informado pelo usuário; validar a integração CRUD com backend autenticado.
-- A lista agrupa os resultados da página atual por mês/ano de `paymentDate`, preservando a ordem descendente da API. O subtotal “Total nesta página” soma apenas `totalAmount` dos itens desse grupo em `content`; filtros parciais e meses divididos entre páginas não representam o total mensal completo.
 
 ## 8. Padrões de UI e código (obrigatórios)
 
@@ -237,7 +236,7 @@ Replicar `features/assets/pages/Assets.jsx`, `features/transactions/pages/Transa
 - Corretoras: listar, buscar, ordenar, criar, editar, ativar/desativar.
 - Ativos: listagem com filtros, detalhe por ticker, busca global com autocomplete.
 - Transações: listagem com filtros e paginação, criação, exclusão.
-- Proventos: listagem paginada agrupada por mês com subtotal da página, cadastro, edição e exclusão.
+- Proventos: listagem paginada, cadastro, edição e exclusão.
 - Minha carteira: posições com filtros, ordenação e os valores de mercado, resultado e rentabilidade retornados pela API.
 - Tema claro/escuro, layout responsivo, identidade verde.
 

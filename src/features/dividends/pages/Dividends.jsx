@@ -24,23 +24,6 @@ function DividendTypeBadge({ type }) {
   return <span className="inline-flex whitespace-nowrap rounded-md bg-emerald-100 px-2.5 py-1 text-xs font-semibold text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300">{dividendTypeLabels[type] ?? type ?? '—'}</span>;
 }
 
-function DividendTableHead() {
-  return (
-    <thead>
-      <tr className="border-b border-line text-muted">
-        <th scope="col" className="px-4 py-3.5 font-medium sm:px-5">Ativo</th>
-        <th scope="col" className="whitespace-nowrap px-4 py-3.5 font-medium sm:px-5">Data de pagamento</th>
-        <th scope="col" className="hidden px-5 py-3.5 font-medium md:table-cell">Corretora</th>
-        <th scope="col" className="px-4 py-3.5 font-medium sm:px-5">Tipo</th>
-        <th scope="col" className="hidden px-5 py-3.5 text-right font-medium sm:table-cell">Quantidade</th>
-        <th scope="col" className="hidden px-5 py-3.5 text-right font-medium xl:table-cell">Valor unitário</th>
-        <th scope="col" className="px-4 py-3.5 text-right font-medium sm:px-5">Total</th>
-        <th scope="col" className="px-4 py-3.5"><span className="sr-only">Ações</span></th>
-      </tr>
-    </thead>
-  );
-}
-
 function getAsset(dividend) {
   const ticker = dividend.ticker ?? dividend.assetTicker ?? dividend.asset?.ticker;
   return {
@@ -49,25 +32,6 @@ function getAsset(dividend) {
     type: dividend.assetType ?? dividend.asset?.type,
     logo: { ticker: ticker ?? '?', logoUrl: dividend.logoUrl ?? dividend.asset?.logoUrl },
   };
-}
-
-function groupDividendsByMonth(items) {
-  const groups = new Map();
-  items.forEach((dividend) => {
-    const [year, month] = String(dividend.paymentDate ?? '').slice(0, 7).split('-');
-    const key = year && month ? `${year}-${month}` : 'sem-data';
-    if (!groups.has(key)) {
-      const monthDate = year && month ? new Date(Date.UTC(Number(year), Number(month) - 1, 1)) : null;
-      const monthText = monthDate
-        ? new Intl.DateTimeFormat('pt-BR', { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(monthDate)
-        : 'Data não informada';
-      groups.set(key, { key, label: monthText.charAt(0).toLocaleUpperCase('pt-BR') + monthText.slice(1), items: [], total: 0 });
-    }
-    const group = groups.get(key);
-    group.items.push(dividend);
-    group.total += Number(dividend.totalAmount) || 0;
-  });
-  return [...groups.values()];
 }
 
 export default function Dividends() {
@@ -195,7 +159,6 @@ export default function Dividends() {
   }, [accountId, assetId, type, startDate, endDate, page, size, reloadKey, rangeInvalid]);
 
   const items = data?.content ?? [];
-  const monthGroups = useMemo(() => groupDividendsByMonth(items), [items]);
   const empty = !loading && !error && !rangeInvalid && items.length === 0;
 
   function openCreate() {
@@ -262,22 +225,24 @@ export default function Dividends() {
             {hasFilters ? <Button variant="secondary" onClick={clearFilters} className="mt-5">Limpar filtros</Button> : <Button onClick={openCreate} className="mt-5"><Plus className="h-4 w-4" />Novo provento</Button>}
           </div>
         ) : (
-          <>
-            {monthGroups.map((group) => (
-              <section key={group.key} aria-labelledby={`dividend-group-${group.key}`} className="border-b border-line last:border-0">
-                <header className="flex flex-wrap items-center justify-between gap-2 border-b border-line bg-soft/60 px-4 py-3 sm:px-5">
-                  <h3 id={`dividend-group-${group.key}`} className="text-sm font-bold text-ink">{group.label}</h3>
-                  <p className="text-right text-xs text-muted">
-                    <span className="mr-2">Total nesta página</span>
-                    <span className="whitespace-nowrap font-bold tabular-nums text-ink">{formatCurrency(group.total)}</span>
-                  </p>
-                </header>
-                <div className="overflow-x-auto">
-                  <table className="w-full min-w-[620px] text-left text-sm">
-                    <caption className="sr-only">Proventos de {group.label}</caption>
-                    <DividendTableHead />
-                    <tbody className={loading ? 'opacity-50 transition-opacity' : 'transition-opacity'}>
-                      {group.items.map((dividend) => {
+          <div className="overflow-x-auto">
+            <table className="w-full min-w-[620px] text-left text-sm">
+              <caption className="sr-only">Proventos registrados</caption>
+              <thead>
+                <tr className="border-b border-line text-muted">
+                  <th scope="col" className="px-4 py-3.5 font-medium sm:px-5">Ativo</th>
+                  <th scope="col" className="whitespace-nowrap px-4 py-3.5 font-medium sm:px-5">Data de pagamento</th>
+                  <th scope="col" className="hidden px-5 py-3.5 font-medium md:table-cell">Corretora</th>
+                  <th scope="col" className="px-4 py-3.5 font-medium sm:px-5">Tipo</th>
+                  <th scope="col" className="hidden px-5 py-3.5 text-right font-medium sm:table-cell">Quantidade</th>
+                  <th scope="col" className="hidden px-5 py-3.5 text-right font-medium xl:table-cell">Valor unitário</th>
+                  <th scope="col" className="px-4 py-3.5 text-right font-medium sm:px-5">Total</th>
+                  <th scope="col" className="px-4 py-3.5"><span className="sr-only">Ações</span></th>
+                </tr>
+              </thead>
+              <tbody className={loading ? 'opacity-50 transition-opacity' : 'transition-opacity'}>
+                {loading && items.length === 0 && [0, 1, 2, 3].map((row) => <tr key={row} className="border-b border-line last:border-0"><td colSpan={8} className="px-5 py-4"><div className="h-10 animate-pulse rounded bg-soft" /></td></tr>)}
+                {items.map((dividend) => {
                   const asset = getAsset(dividend);
                   const accountName = dividend.accountName ?? accountsById[dividend.accountId]?.name ?? `Corretora #${dividend.accountId}`;
                   return (
@@ -305,21 +270,10 @@ export default function Dividends() {
                       </td>
                     </tr>
                   );
-                      })}
-                    </tbody>
-                  </table>
-                </div>
-              </section>
-            ))}
-            {!items.length && (
-              <div className="overflow-x-auto">
-                <table className="w-full min-w-[620px] text-left text-sm" aria-label="Proventos">
-                  <DividendTableHead />
-                  {loading && <tbody>{[0, 1, 2, 3].map((row) => <tr key={row} className="border-b border-line last:border-0"><td colSpan={8} className="px-5 py-4"><div className="h-10 animate-pulse rounded bg-soft" /></td></tr>)}</tbody>}
-                </table>
-              </div>
-            )}
-          </>
+                })}
+              </tbody>
+            </table>
+          </div>
         )}
 
         {!empty && <Pagination page={page} totalPages={data?.totalPages ?? 0} totalElements={data?.totalElements ?? 0} pageSize={size} pageSizeOptions={PAGE_SIZES} singular="provento" plural="proventos" onPageChange={(nextPage) => update({ page: nextPage })} onPageSizeChange={(nextSize) => update({ size: nextSize, page: 0 })} />}
